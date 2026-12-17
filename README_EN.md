@@ -47,6 +47,23 @@ FuturesQuant mirrors a real quant desk (**Research Director + Junior Analyst + D
 
 ---
 
+## Built on QuantaAlpha: What We Kept vs. What We Rebuilt
+
+FuturesQuant is built on top of the open-source evolutionary alpha-mining framework [QuantaAlpha](https://github.com/QuantaAlpha/QuantaAlpha) (MIT License, [arXiv:2602.07085](https://arxiv.org/abs/2602.07085)). While QuantaAlpha provides a strong evolutionary loop for stock OHLCV research, porting stock workflows straight to Chinese futures runs into roll-day price jumps, narrow cross-sections, excessive daily turnover costs, and high single-model token spend.
+
+- **Kept from QuantaAlpha**: the multi-round evolutionary loop (`AlphaAgentLoop` with mutation & crossover scheduling), expression AST parsing/deduplication ideas, and Qlib/LightGBM modeling glue.
+- **Rebuilt & Added in FuturesQuant**:
+
+| Area | Upstream QuantaAlpha (Equities) | FuturesQuant (Chinese Futures) |
+|---|---|---|
+| **Data & Features** | Equity daily OHLCV | All **6 Chinese futures exchanges**; roll-adjusted continuous OHLC, total product OI, full term-structure curve, 4 roll-adjusted industrial chain margins, and point-in-time exchange warehouse receipts |
+| **LLM Orchestration** | Single model across the full loop | **Dual-model collaboration**: strong model runs only 3 strategic checkpoints (plan / mid-review / final), fast model outputs `template + params`, local code expands grids — spending tokens where they matter |
+| **Validation & Gates** | Standard predictive IC checks | **3-way split + SQLite sealed-test lock + hard statistical gates**: Newey-West t-stat, global multiple-testing haircut, orthogonal incremental IC vs baseline/styles/library, correlation cap ≤ 0.80, roll-day attribution, yearly/sector stability |
+| **Backtesting** | Local simulation | **GoldMiner (GM3) real-contract backtesting** with **horizon-aligned periodic rebalancing** (1/5/10/20d + off-day dominant contract rolls) and automatic validation-period sync for passing factors |
+| **Workbench UI** | CLI-focused workflow | Full **React + FastAPI research workbench**: 4-segment split slider, data inventory explorer, live mining & supervisor token monitor, AST-deduplicated factor library with one-click GM sync |
+
+---
+
 ## Workbench Screenshots
 
 ### 1. Factor Mining Cockpit (Interactive Split Slider & Dual-Model Controls)
