@@ -1,0 +1,3 @@
+# FuturesQuant local research and Web dashboard
+-r requirements/futures.txt
+-r frontend-v2/backend/requirements.txt

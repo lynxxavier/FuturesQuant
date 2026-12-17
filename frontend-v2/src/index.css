@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Design tokens aligned with WorkBuddy Manager (neutral zinc palette, light default + optional dark). */
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 6%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 6%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 6%;
+    --primary: 240 6% 11%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 11%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 94%;
+    --accent-foreground: 240 6% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 160 84% 39%;
+    --success-foreground: 0 0% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 240 10% 6%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 240 5% 65%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 240 10% 6%;
+    --foreground: 0 0% 98%;
+    --card: 240 6% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 6% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 240 5% 92%;
+    --primary-foreground: 240 6% 11%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 5% 14%;
+    --muted-foreground: 240 5% 64%;
+    --accent: 240 4% 18%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 72% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 160 68% 50%;
+    --success-foreground: 240 10% 6%;
+    --warning: 38 92% 56%;
+    --warning-foreground: 240 10% 6%;
+    --border: 240 4% 20%;
+    --input: 240 4% 22%;
+    --ring: 240 5% 46%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    overflow-x: hidden;
+  }
+  button {
+    cursor: pointer;
+  }
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Slim scrollbar matching WorkBuddy Manager */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: hsla(var(--muted-foreground) / 0.28);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: hsla(var(--muted-foreground) / 0.52);
+}
+
+/* WorkBuddy bento surface tokens */
+.wb-panel {
+  @apply rounded-[20px] bg-muted p-4 sm:p-5;
+}
+.wb-subcard {
+  @apply rounded-[14px] bg-background p-3.5 transition-colors;
+}
+.wb-header {
+  background: hsla(var(--background) / 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
+}
+.glass-strong {
+  background: hsla(var(--background) / 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
+}

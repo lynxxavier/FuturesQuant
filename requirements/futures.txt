@@ -1,0 +1,26 @@
+# Windows Python 3.12. Run from the repository root.
+numpy>=1.26,<2
+pandas>=2.2,<3
+pyarrow>=14.0.1,<26
+lightgbm>=4,<5
+pyqlib==0.9.7
+mlflow<3
+scikit-learn>=1.3,<1.8
+gm==3.0.193
+typing==3.7.4.3
+pywin32; sys_platform == "win32"
+pydantic-settings
+python-dotenv
+filelock
+openai
+tiktoken
+PyYAML>=6
+tqdm
+fuzzywuzzy
+loguru
+httpx
+jinja2
+dill
+pyparsing
+joblib
+scipy

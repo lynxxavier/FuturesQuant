@@ -1,0 +1,112 @@
+# =============================================================================
+# FuturesQuant .gitignore
+# =============================================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pth
+*.egg-info/
+*.egg
+.eggs/
+.installed.cfg
+MANIFEST
+build/
+dist/
+develop-eggs/
+sdist/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.manifest
+*.spec
+
+# ---- Environments ----
+.env
+.venv
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ---- IDE / Editor ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ---- Testing & Coverage ----
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# ---- Type checking ----
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# ---- Logs ----
+/log/
+!quantaalpha/log/
+*.log
+*.out
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ---- Data & Results (local experiment outputs) ----
+data/
+mlruns/
+reports/
+
+# ---- Factor library outputs (generated at runtime) ----
+all_factors_library*.json
+
+# ---- Binary / large files ----
+*.pkl
+*.h5
+*.db
+*.sqlite3
+*.parquet
+*.ipynb
+*.pth
+
+# ---- Cache ----
+*cache*/
+*cache.json
+.ipynb_checkpoints/
+
+# ---- Node.js (frontend) ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---- Misc ----
+Pipfile
+/public/
+release-notes.md
+*_debug*
+*_analysis*.csv
+*_analysis*.json
+
+# ---- Translations ----
+*.mo
+*.pot
+
+# ---- Sphinx documentation ----
+docs/_build/
+/gmcache/

@@ -1,0 +1,79 @@
+asset_class: futures
+
+# Local GM example. Run --gm-sync to create a new dated profile without overwriting this one.
+data:
+  version: gm-daily-gm-market-20260331
+  rules_version: gm-daily-margin-configured-cost
+  contracts: ../data/gm/gm-market-20260331/contracts.parquet
+  bars: ../data/gm/gm-market-20260331/bars.parquet
+  sessions: ../data/gm/gm-market-20260331/sessions.parquet
+  rules: ../data/gm/gm-market-20260331/rules.parquet
+  openings: ../data/gm/gm-market-20260331/openings.parquet
+  fundamentals: null
+  cash_settlements: null
+
+market:
+  exchanges: [SHFE, INE, DCE, CZCE, GFEX, CFFEX]
+  frequency: day
+  start_date: "2026-01-05"
+  end_date: "2026-03-31"
+  decision_time: "19:00"
+  execution_session: next_open
+
+universe:
+  min_volume: 100
+  min_open_interest: 100
+  min_history_days: 1
+  roll_confirmation_days: 2
+  roll_open_interest_ratio: 1.10
+  roll_before_days: 3
+
+research:
+  label_horizon_days: 1
+  max_gross_leverage: 1.0
+  max_margin_fraction: 0.50
+  train_end: "2026-02-26"
+  validation_end: "2026-03-13"
+  test_end: "2026-03-31"
+  seed: 42
+
+training:
+  model: qlib
+  validation_block_days: 21
+  min_train_samples: 40
+
+portfolio:
+  strategy: cross_sectional
+  initial_equity: 10000000
+  tail_fraction: 0.20
+  max_net_fraction: 1.0
+  max_product_fraction: 0.25
+  max_group_fraction: 0.50
+
+execution:
+  slippage_ticks: 0
+  opening_lot_limit: 50
+  quote_timeout_seconds: 60
+  close_priority: yesterday_first
+  fee_multiplier: 1
+  allow_cash_delivery: false
+
+agent:
+  mode: semi_auto
+  review_after_round: 2
+  supervisor_max_calls: 3
+  supervisor_max_tokens: 30000
+  worker_max_tokens: 200000
+  min_validation_days: 5
+  provider: workbuddy
+  model: deepseek-v4.1-flash
+  rounds: 3
+  directions: 1
+  max_calls: 12
+  candidates_per_round: 3
+
+gm:
+  commission_ratio: 0.0001
+  slippage_ratio: 0.0001
+
+output_dir: ../data/results/futures

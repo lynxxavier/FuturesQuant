@@ -1,0 +1,78 @@
+# FuturesQuant 全市场正式研究。训练前的历史行情仅用于指标预热。
+asset_class: futures
+data:
+  version: gm-daily-formal-201701-202611
+  rules_version: gm-daily-margin-configured-cost
+  contracts: ../data/gm/formal-201701-202611/contracts.parquet
+  bars: ../data/gm/formal-201701-202611/bars.parquet
+  sessions: ../data/gm/formal-201701-202611/sessions.parquet
+  rules: ../data/gm/formal-201701-202611/rules.parquet
+  openings: ../data/gm/formal-201701-202611/openings.parquet
+  fundamentals: null
+  cash_settlements: null
+market:
+  exchanges:
+  - SHFE
+  - INE
+  - DCE
+  - CZCE
+  - GFEX
+  - CFFEX
+  frequency: day
+  start_date: '2018-01-01'
+  end_date: '2027-04-30'
+  decision_time: '19:00'
+  execution_session: next_open
+universe:
+  min_volume: 100
+  min_open_interest: 100
+  min_history_days: 1
+  roll_confirmation_days: 2
+  roll_open_interest_ratio: 1.1
+  roll_before_days: 3
+research:
+  label_horizon_days: 5
+  label_vol_standardized: true
+  max_gross_leverage: 1.0
+  max_margin_fraction: 0.5
+  train_end: '2022-12-31'
+  validation_end: '2026-04-30'
+  test_end: '2027-04-30'
+  seed: 42
+training:
+  model: qlib
+  validation_block_days: 21
+  min_train_samples: 40
+portfolio:
+  strategy: cross_sectional
+  initial_equity: 10000000
+  tail_fraction: 0.2
+  max_net_fraction: 1.0
+  max_product_fraction: 0.25
+  max_group_fraction: 0.5
+execution:
+  slippage_ticks: 1
+  opening_lot_limit: 50
+  quote_timeout_seconds: 60
+  close_priority: yesterday_first
+  fee_multiplier: 1
+  allow_cash_delivery: false
+agent:
+  mode: semi_auto
+  review_after_round: 1
+  supervisor_max_calls: 3
+  supervisor_max_tokens: 40000
+  worker_max_tokens: 240000
+  min_validation_days: 60
+  provider: workbuddy
+  model: deepseek-v4.1-flash
+  rounds: 2
+  directions: 4
+  max_calls: 36
+  candidates_per_round: 6
+gm:
+  commission_ratio: 0.0002
+  slippage_ratio: 0.0002
+output_dir: ../data/results/futures
+formal:
+  warmup_start: '2017-01-01'

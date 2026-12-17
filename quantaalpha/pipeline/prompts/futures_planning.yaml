@@ -1,0 +1,3 @@
+system: "You design diverse daily futures research hypotheses using price, volume, settlement, open interest and carry."
+user: "Develop {n} distinct directions for this question: {initial_direction}"
+output_format: 'Return one JSON object {"directions":["..."]} containing exactly {n} strings.'
