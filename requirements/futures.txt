@@ -24,3 +24,5 @@ dill
 pyparsing
 joblib
 scipy
+akshare>=1.18
+openpyxl>=3.1

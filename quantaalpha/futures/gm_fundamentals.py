@@ -334,14 +334,20 @@ def sync_snapshot_fundamentals(
         return {"rows": 0, "fields": [], "dropped_sparse_fields": dropped_sparse, "products": 0, "path": None}
 
     combined = combined.sort_values(["trade_date", "exchange", "product", "field"]).reset_index(drop=True)
-    dest = root / "fundamentals.parquet"
-    tmp = dest.with_suffix(".tmp")
-    combined.to_parquet(tmp, index=False)
-    tmp.replace(dest)
+    from .external_fundamentals import merge_into_snapshot_fundamentals
+
+    merged = merge_into_snapshot_fundamentals(
+        root,
+        combined,
+        replace_source_prefix="gm.",
+        stats={"dropped_sparse_fields": dropped_sparse},
+    )
     return {
         "rows": int(len(combined)),
+        "total_rows": merged["rows"],
         "fields": sorted(combined["field"].unique().tolist()),
+        "all_fields": merged["fields"],
         "dropped_sparse_fields": dropped_sparse,
         "products": int(combined.groupby(["exchange", "product"]).ngroups),
-        "path": str(dest),
+        "path": merged["path"],
     }

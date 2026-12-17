@@ -62,7 +62,7 @@ class FuturesStartRequest(FuturesRequest):
     resumeFrom: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
     agentBudget: Optional[ResearchBudget] = None
     configPath: str = "configs/futures.formal.yaml"
-    mode: Literal["prepare", "research", "simulation", "agent", "gm", "sync", "fundamentals"]
+    mode: Literal["prepare", "research", "simulation", "agent", "gm", "sync", "fundamentals", "akshare_fundamentals"]
     winnerRun: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
     direction: Optional[str] = Field(None, max_length=1500)
     start: Optional[str] = None
@@ -118,7 +118,8 @@ async def _run_futures_task(task_id: str, config_path: str, task_kind: str):
         ]
         flag = {"futures_research": "--research", "futures_simulation": "--simulate", "futures_agent": "--agent",
                 "futures_gm": "--gm-backtest", "futures_sync": "--gm-sync",
-                "futures_fundamentals": "--gm-fundamentals"}.get(stage)
+                "futures_fundamentals": "--gm-fundamentals",
+                "futures_akshare_fundamentals": "--akshare-fundamentals"}.get(stage)
         if task["config"].get("researchWindow"):
             from quantaalpha.futures.windows import BOUNDARIES
             window = task["config"]["researchWindow"]
@@ -167,6 +168,14 @@ async def _run_futures_task(task_id: str, config_path: str, task_kind: str):
                 timestamp=_now(),
             )
             task["updatedAt"] = _now()
+        elif stage == "futures_akshare_fundamentals":
+            task["progress"].update(
+                phase="sync",
+                progress=15,
+                message="正在拉取并清洗 AkShare 99期货全历史库存与生意社现货基差（首次全量约需 1-3 分钟，后续秒级增量）…",
+                timestamp=_now(),
+            )
+            task["updatedAt"] = _now()
         proc = await asyncio.create_subprocess_exec(
             *command,
             cwd=PROJECT_ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -208,9 +217,14 @@ async def _run_futures_task(task_id: str, config_path: str, task_kind: str):
             "futures_agent": "因子 Agent 开发验证完成",
             "futures_sync": "掘金日线同步完成，已生成新配置",
             "futures_fundamentals": (
-                f"基本面同步完成：写入 {result.get('rows', 0)} 条记录（{result.get('products', 0)} 品种）"
+                f"掘金仓单同步完成：新增 {result.get('rows', 0)} 条（总计 {result.get('total_rows', result.get('rows', 0))} 条，{result.get('products', 0)} 品种）"
                 if result.get("rows", 0) > 0
-                else "基本面同步完成，但掘金接口未返回仓单或会员持仓数据"
+                else "掘金基本面同步完成，但接口未返回仓单数据"
+            ),
+            "futures_akshare_fundamentals": (
+                f"AkShare 基本面同步完成：合入 {result.get('added_rows', 0)} 条（总计 {result.get('rows', 0)} 条，覆盖 {result.get('products', 0)} 品种，字段 {len(result.get('fields') or [])} 个）"
+                if result.get("added_rows", 0) > 0
+                else "AkShare 基本面同步完成，未获取到有效记录"
             ),
             "futures_gm": ("掘金回测完成，成交核价通过" if result.get("summary", {}).get("execution_verified")
                            else "掘金回测完成，请核对成交与拒单记录"),
@@ -299,14 +313,14 @@ def _dispatch(req: FuturesStartRequest, kind: Literal["mining", "backtest"]):
     if req.profileSha256 and req.profileSha256 != config.digest():
         raise HTTPException(409, "配置已发生变化，请重新加载后再选择区间")
     window = req.researchWindow.model_dump(exclude_none=True) if req.researchWindow else None
-    if config.formal and req.mode not in ("sync", "fundamentals"):
+    if config.formal and req.mode not in ("sync", "fundamentals", "akshare_fundamentals"):
         from quantaalpha.futures.windows import window_dates
         window = window or window_dates(config)
         window.setdefault("horizon", config.label_horizon_days)
         if req.mode != "gm":
             kind = "mining"
     if window:
-        if req.mode in ("sync", "fundamentals") or (req.mode == "prepare" and not config.formal):
+        if req.mode in ("sync", "fundamentals", "akshare_fundamentals") or (req.mode == "prepare" and not config.formal):
             raise HTTPException(422, "仅挖掘、诊断和回测可设置研究区间")
         supervised = req.mode == "agent" and (req.agentMode or config.agent.mode) == "semi_auto"
         config = _with_window(config, window, mining=req.mode == "agent", supervised=supervised, gm=req.mode == "gm")
@@ -318,7 +332,7 @@ def _dispatch(req: FuturesStartRequest, kind: Literal["mining", "backtest"]):
                 raise HTTPException(422, "找不到对应的开发任务") from exc
             if old.get("research_window") != window:
                 raise HTTPException(422, "所选日期与开发任务不匹配，请恢复原区间或重新挖掘")
-    if config.formal and req.mode != "fundamentals":
+    if config.formal and req.mode not in ("fundamentals", "akshare_fundamentals"):
         from quantaalpha.futures.formal import guard
         try:
             guard(config, req.mode, winner=req.winnerRun, agent_mode=req.agentMode)
@@ -352,7 +366,7 @@ def _dispatch(req: FuturesStartRequest, kind: Literal["mining", "backtest"]):
             raise HTTPException(status_code=422, detail="请填写有效的起止日期")
     if req.mode == "simulation" and config.data_version.startswith("gm-daily-"):
         raise HTTPException(status_code=422, detail="掘金日线配置请选择掘金回测")
-    if req.mode not in ("prepare", "sync", "fundamentals") and not all((config.train_end, config.validation_end, config.test_end)):
+    if req.mode not in ("prepare", "sync", "fundamentals", "akshare_fundamentals") and not all((config.train_end, config.validation_end, config.test_end)):
         raise HTTPException(status_code=422, detail="请在期货配置中设置训练、验证和测试的截止日")
     task_id = uuid.uuid4().hex
     stage = "futures_preparation" if req.mode == "prepare" else f"futures_{req.mode}"
@@ -655,6 +669,85 @@ def get_futures_data_preview(
     except FileNotFoundError as err:
         raise HTTPException(status_code=404, detail=str(err)) from err
     return ApiResponse(success=True, data=data)
+
+
+class ExternalFundamentalsImportRequest(FuturesRequest):
+    configPath: str = "configs/futures.formal.yaml"
+    filePath: Optional[str] = Field(default=None, max_length=500)
+    filename: Optional[str] = Field(default=None, max_length=120)
+    contentBase64: Optional[str] = None
+    sourceName: Optional[str] = Field(default=None, max_length=80)
+    minDateCoverage: float = Field(default=0.20, ge=0.0, le=1.0)
+    ffillMaxDays: int = Field(default=10, ge=0, le=60)
+
+
+@app.get("/api/v1/futures/fundamentals/providers", response_model=ApiResponse)
+def get_fundamental_providers(configPath: str = "configs/futures.formal.yaml"):
+    from quantaalpha.futures.external_fundamentals import list_fundamental_providers
+
+    config = _futures_profile(configPath)
+    snap_dir = config.tables["bars"].parent
+    ext_dir = snap_dir / "external_fundamentals"
+    ext_files = sorted(
+        p.name for p in ext_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in (".csv", ".parquet", ".xlsx", ".xls")
+    ) if ext_dir.is_dir() else []
+    return ApiResponse(success=True, data={
+        "providers": list_fundamental_providers(),
+        "externalDir": str(ext_dir),
+        "externalFiles": ext_files,
+    })
+
+
+@app.get("/api/v1/futures/fundamentals/template", response_model=ApiResponse)
+def get_fundamental_template():
+    from quantaalpha.futures.external_fundamentals import generate_external_template_csv
+
+    return ApiResponse(success=True, data={
+        "filename": "external_fundamentals_template.csv",
+        "csv": generate_external_template_csv(),
+    })
+
+
+@app.post("/api/v1/futures/fundamentals/import", response_model=ApiResponse)
+async def import_external_fundamentals_endpoint(req: ExternalFundamentalsImportRequest):
+    import base64
+    from quantaalpha.futures.external_fundamentals import import_external_fundamentals
+
+    config = _futures_profile(req.configPath)
+    snap_dir = config.tables["bars"].parent
+    ext_dir = snap_dir / "external_fundamentals"
+    ext_dir.mkdir(parents=True, exist_ok=True)
+
+    target_path: Path
+    if req.contentBase64 and req.filename:
+        safe_name = Path(req.filename).name
+        if Path(safe_name).suffix.lower() not in (".csv", ".parquet", ".xlsx", ".xls"):
+            raise HTTPException(status_code=422, detail="仅支持导入 .csv / .parquet / .xlsx 文件")
+        raw_bytes = base64.b64decode(req.contentBase64)
+        if len(raw_bytes) > 50 * 1024 * 1024:
+            raise HTTPException(status_code=422, detail="单个外部基本面文件不能超过 50MB")
+        target_path = ext_dir / safe_name
+        target_path.write_bytes(raw_bytes)
+    elif req.filePath:
+        target_path = Path(req.filePath).expanduser().resolve()
+    else:
+        target_path = ext_dir
+
+    try:
+        res = await asyncio.to_thread(
+            import_external_fundamentals,
+            snap_dir,
+            target_path,
+            source_name=req.sourceName,
+            min_date_coverage=req.minDateCoverage,
+            ffill_max_days=req.ffillMaxDays,
+        )
+    except FileNotFoundError as err:
+        raise HTTPException(status_code=404, detail=str(err)) from err
+    except ValueError as err:
+        raise HTTPException(status_code=422, detail=str(err)) from err
+    return ApiResponse(success=True, data=res)
 
 
 # Older clients can still prepare a futures profile via the original task URLs.

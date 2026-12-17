@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { NavSection } from '@/components/layout/Layout';
 import { DataInventoryPanel } from './DataInventoryPanel';
+import { ExternalFundamentalsCard } from './ExternalFundamentalsCard';
 import { FactorLibrary } from './FactorLibrary';
 import { MiningProgress } from './MiningProgress';
 import { budgetOf, ResearchReview, ResearchSetup } from './ResearchSupervisor';
@@ -23,7 +24,8 @@ const DEFAULT_PROFILE = 'configs/futures.formal.yaml';
 const PILOT_PROFILE = 'configs/futures.yaml';
 
 const MODES: [FuturesMode, string][] = [
-  ['sync', '同步至今日日线'], ['fundamentals', '同步基本面（仓单/席位）'], ['agent', 'QuantaAlpha 挖掘'], ['gm', '掘金收益回测'],
+  ['sync', '同步至今日日线'], ['fundamentals', '同步掘金仓单'], ['akshare_fundamentals', '同步 AkShare 现货/基差/库存'],
+  ['agent', 'QuantaAlpha 挖掘'], ['gm', '掘金收益回测'],
   ['research', '因子诊断'], ['prepare', '检查合约映射'], ['simulation', '本地撮合诊断'],
 ];
 const WORDS: Record<string, string> = {
@@ -400,7 +402,7 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
             setAgentMode(undefined); setBudget(undefined);
             setDraft(next); setPath(next); selectRun(''); setWinner(''); setResumeFrom('');
             localStorage.setItem('fq-formal-profile', next);
-          } else if (current.stage === 'futures_fundamentals') {
+          } else if (current.stage === 'futures_fundamentals' || current.stage === 'futures_akshare_fundamentals') {
             loadAgain(value => value + 1);
           } else {
             selectRun(current.taskId);
@@ -454,7 +456,8 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
 
   function dispatch(targetMode: FuturesMode, overrideEnd?: string) {
     setBusy(true); setError(''); setWindowMessage('');
-    const usesWindow = (targetMode !== 'prepare' || !!config?.formal) && targetMode !== 'sync' && targetMode !== 'fundamentals';
+    const usesWindow = (targetMode !== 'prepare' || !!config?.formal)
+      && targetMode !== 'sync' && targetMode !== 'fundamentals' && targetMode !== 'akshare_fundamentals';
     const syncEnd = overrideEnd || end || todayIso();
     void startFutures(path, targetMode, {
       ...(usesWindow ? { researchWindow: dates, profileSha256: profile?.configSha256 } : {}),
@@ -588,7 +591,7 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
           <div className="mb-1 flex items-center justify-between">
             <h3 className="text-sm font-semibold">当前活跃任务</h3>
             <button type="button" className="text-xs text-blue-600 hover:underline dark:text-blue-400"
-              onClick={() => navigate(task.stage === 'futures_agent' ? 'mining' : (task.stage === 'futures_sync' || task.stage === 'futures_fundamentals') ? 'data' : 'backtest')}>
+              onClick={() => navigate(task.stage === 'futures_agent' ? 'mining' : (task.stage === 'futures_sync' || task.stage === 'futures_fundamentals' || task.stage === 'futures_akshare_fundamentals') ? 'data' : 'backtest')}>
               进入任务页 →
             </button>
           </div>
@@ -952,7 +955,11 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
               </button>
               <button type="button" className={subtle + ' h-9'} disabled={locked || !profile}
                 onClick={() => dispatch('fundamentals')}>
-                同步基本面（仓单/席位）
+                同步掘金仓单
+              </button>
+              <button type="button" className={subtle + ' h-9 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'} disabled={locked || !profile}
+                onClick={() => dispatch('akshare_fundamentals')}>
+                同步 AkShare 现货/基差/库存
               </button>
               <button type="button" className={subtle + ' h-9'} disabled={locked || !profile}
                 onClick={() => dispatch('prepare')}>
@@ -961,8 +968,15 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
             </div>
           </div>
 
-          {task && ['futures_sync', 'futures_fundamentals', 'futures_preparation'].includes(task.stage) && taskBanner}
+          {task && ['futures_sync', 'futures_fundamentals', 'futures_akshare_fundamentals', 'futures_preparation'].includes(task.stage) && taskBanner}
         </section>
+
+        <ExternalFundamentalsCard
+          configPath={path}
+          revision={revision + reload}
+          busy={locked}
+          onImported={() => loadAgain(v => v + 1)}
+        />
 
         <section className={card + ' space-y-4'}>
           <div>

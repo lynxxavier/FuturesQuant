@@ -23,6 +23,8 @@ def main(argv=None) -> int:
     parser.add_argument("--direction", help="Research question for the QuantaAlpha loop")
     parser.add_argument("--gm-sync", action="store_true", help="Download dated GM contracts and create a profile")
     parser.add_argument("--gm-fundamentals", action="store_true", help="Backfill GM warehouse receipts and member rankings into snapshot")
+    parser.add_argument("--akshare-fundamentals", action="store_true", help="Sync AkShare 99qh full-history inventory and 100ppi spot/basis into snapshot")
+    parser.add_argument("--import-fundamentals", help="Import external CSV/Parquet/Excel fundamental file or directory into snapshot")
     parser.add_argument("--start", help="First GM snapshot date (YYYY-MM-DD)")
     parser.add_argument("--end", help="Last GM snapshot date (YYYY-MM-DD)")
     parser.add_argument("--products", help="Optional comma-separated product filter, e.g. SHFE.RB,DCE.I")
@@ -45,7 +47,7 @@ def main(argv=None) -> int:
         parser.error("--gm-sync requires --start and --end")
     if not args.gm_sync and any((args.start, args.end, args.products, args.snapshot_dir, args.splits)):
         parser.error("Snapshot arguments require --gm-sync")
-    if sum(map(bool, (args.gm_sync, args.gm_fundamentals, args.gm_val_sync, args.pipeline, args.agent, args.gm_backtest, args.simulate))) > 1:
+    if sum(map(bool, (args.gm_sync, args.gm_fundamentals, args.akshare_fundamentals, args.import_fundamentals, args.gm_val_sync, args.pipeline, args.agent, args.gm_backtest, args.simulate))) > 1:
         parser.error("Choose a single operation. Use --pipeline for mining followed by GM.")
     if (args.agent_mode or args.resume_from or args.agent_budget) and not (args.agent or args.pipeline):
         parser.error("Agent options require --agent or --pipeline")
@@ -115,6 +117,49 @@ def main(argv=None) -> int:
                         raw.setdefault("data", {})["fundamentals"] = str(dest)
                     cfg_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf8")
                 result = {"run_id": args.run_id, "stage": "futures_fundamentals", "config": str(args.config), **fund_res}
+            elif args.akshare_fundamentals:
+                from pathlib import Path
+                import yaml
+                from .config import read_config
+                from .akshare_fundamentals import sync_snapshot_akshare_fundamentals
+
+                snap_dir = config.tables["bars"].parent
+                ak_res = sync_snapshot_akshare_fundamentals(
+                    snap_dir,
+                    include_inventory=True,
+                    include_spot_basis=True,
+                    progress_cb=lambda m: print(m, file=sys.stderr, flush=True),
+                )
+                if ak_res.get("rows", 0) > 0 and ak_res.get("path"):
+                    cfg_path = Path(args.config).expanduser().resolve()
+                    raw = read_config(cfg_path)
+                    dest = Path(ak_res["path"]).resolve()
+                    try:
+                        rel = dest.relative_to(cfg_path.parent)
+                        raw.setdefault("data", {})["fundamentals"] = rel.as_posix()
+                    except ValueError:
+                        raw.setdefault("data", {})["fundamentals"] = str(dest)
+                    cfg_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf8")
+                result = {"run_id": args.run_id, "stage": "futures_akshare_fundamentals", "config": str(args.config), **ak_res}
+            elif args.import_fundamentals:
+                from pathlib import Path
+                import yaml
+                from .config import read_config
+                from .external_fundamentals import import_external_fundamentals
+
+                snap_dir = config.tables["bars"].parent
+                ext_res = import_external_fundamentals(snap_dir, args.import_fundamentals)
+                if ext_res.get("rows", 0) > 0 and ext_res.get("path"):
+                    cfg_path = Path(args.config).expanduser().resolve()
+                    raw = read_config(cfg_path)
+                    dest = Path(ext_res["path"]).resolve()
+                    try:
+                        rel = dest.relative_to(cfg_path.parent)
+                        raw.setdefault("data", {})["fundamentals"] = rel.as_posix()
+                    except ValueError:
+                        raw.setdefault("data", {})["fundamentals"] = str(dest)
+                    cfg_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf8")
+                result = {"run_id": args.run_id, "stage": "futures_external_fundamentals", "config": str(args.config), **ext_res}
             elif args.gm_val_sync:
                 from .gm_backtest import sync_run_validation_to_gm
                 target_run = args.winner_run or args.run_id

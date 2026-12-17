@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" />
   <img src="https://img.shields.io/badge/Python-3.12+-3776AB.svg" alt="Python 3.12+" />
-  <img src="https://img.shields.io/badge/Tests-114%20Passed-10b981.svg" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/Tests-117%20Passed-10b981.svg" alt="Tests Passing" />
   <img src="https://img.shields.io/badge/Market-China%20Futures%20(6%20Exchanges)-f59e0b.svg" alt="China Futures" />
   <a href="README_EN.md"><img src="https://img.shields.io/badge/Docs-English-6366f1.svg" alt="English Docs" /></a>
 </p>
@@ -97,10 +97,10 @@ FuturesQuant 模仿真实投研团队的「**研究总监 + 初级研究员 + �
 
 很多直接把股票挖因子框架搬到期货上的工具，一跑就会掉坑里（比如主力换月跳空、天天换仓被手续费吃光、拿历史数据反复试错导致样本外失效）。FuturesQuant 把这些坑都提前填好了：
 
-- **专门针对期货的数据底座（26 个内置字段 + 仓单基本面）**
+- **专门针对期货的数据底座（26 个内置字段 + AkShare 现货/基差/库存 + 掘金仓单 + 外部数据接入）**
   - 覆盖国内全部 6 家期货交易所（SHFE、INE、DCE、CZCE、GFEX、CFFEX）。
   - 自动处理**主力换月复权价**（消除换月跳空污染），内置**全合约总持仓**、**近远月展期与期限结构曲线**、**钢厂/豆粕压榨/PTA/MTO 四条产业链复权利润**。
-  - 支持一键拉取交易所全历史**仓单基本面**，按真实公布时间对齐（绝不提前偷看），并自动过滤缺数据太多的稀疏字段。
+  - **多源基本面统一清洗与合并**：支持一键同步 **AkShare（99期货全历史库存 + 生意社 2017–今日每日现货与期现基差，自动去异常值、修正基差方向、生成去季节同比与 3 年库存分位）**、**掘金全历史注册仓单**，并预留 **外部基本面接入层**（支持研究台或命令行直接导入 Wind / 钢联 / Choice / 自建 CSV、Parquet、Excel 长表或宽表，以及 Python Provider 插件注册），全部严格按 `available_at` 无前视对齐、自动过滤低覆盖度稀疏字段。
 - **不靠大模型“拍脑袋”选因子，体检达标才准上桌**
   - **三段式数据隔离**：训练集 / 验证集 / 封存测试集严格分开，封存测试集带数据库锁，到期前谁也碰不到。
   - **客观硬门槛**：不仅看平均相关性（RankIC），还强制检查**有没有在已有因子基础上带来新东西（正交增量）**、**和库里旧因子像不像（相关性上限 ≤ 0.80）**、**试了这么多公式是不是碰巧撞大运（全局多重检验折扣）**、**收益是不是只在换月日蹭出来的**、**是不是在多数年份和板块都稳健**。
@@ -151,8 +151,14 @@ npm run dev
 # 启动双模型协同挖掘
 .\.venv\Scripts\python.exe -m quantaalpha.futures -c <你的快照futures.yaml> --agent
 
-# 补全全历史交易所仓单数据
+# 补全全历史交易所仓单数据（掘金）
 .\.venv\Scripts\python.exe -m quantaalpha.futures -c <你的快照futures.yaml> --gm-fundamentals
+
+# 一键同步 AkShare 99期货全历史库存 + 生意社现货与基差（免费，自带本地缓存）
+.\.venv\Scripts\python.exe -m quantaalpha.futures -c <你的快照futures.yaml> --akshare-fundamentals
+
+# 导入外部基本面文件或目录（支持 CSV / Parquet / Excel，兼容长表与宽表）
+.\.venv\Scripts\python.exe -m quantaalpha.futures -c <你的快照futures.yaml> --import-fundamentals <文件或目录路径>
 
 # 把已有挖掘结果补同步到掘金验证期回测
 .\.venv\Scripts\python.exe -m quantaalpha.futures -c <你的快照futures.yaml> --gm-val-sync --winner-run <运行ID>

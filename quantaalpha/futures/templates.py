@@ -23,7 +23,13 @@ CLASSIC_FACTOR_FAMILIES: list[dict[str, Any]] = [
         "family": "warehouse_receipt",
         "title": "库存与仓单压力 (Warehouse Receipt)",
         "fields": ["$receipt", "$receipt_change", "$receipt_chg_pct"],
-        "idea": "低仓单或持续去库叠加近月贴水往往引发逼仓与正向展期溢价（需已同步基本面）。",
+        "idea": "低仓单或持续去库叠加近月贴水往往引发逼仓与正向展期溢价（需已同步掘金仓单）。",
+    },
+    {
+        "family": "spot_basis_and_inventory",
+        "title": "现货基差与去季节库存周期 (Spot Basis & Inventory)",
+        "fields": ["$spot_basis_rate", "$near_basis_rate", "$spot_basis_chg20", "$inventory_rank_3y", "$inventory_yoy", "$inventory_chg_pct"],
+        "idea": "高现货升水（正基差率）叠加 3 年低库存分位或库存同比去化，是商品期货最稳健的基本面多头共振结构（来自 AkShare 或外部导入）。",
     },
     {
         "family": "member_positioning_and_oi",

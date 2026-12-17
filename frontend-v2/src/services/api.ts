@@ -32,7 +32,7 @@ async function request<T>(
 }
 
 
-export type FuturesMode = 'prepare' | 'research' | 'simulation' | 'agent' | 'gm' | 'sync' | 'fundamentals';
+export type FuturesMode = 'prepare' | 'research' | 'simulation' | 'agent' | 'gm' | 'sync' | 'fundamentals' | 'akshare_fundamentals';
 
 export interface SupervisorSettings {
   ready: boolean; environment: boolean; baseUrl?: string; model?: string;
@@ -461,6 +461,8 @@ export interface DataInventory {
     items: Array<{ name: string; unit: string; description: string; available: boolean; rows?: number }>;
   }>;
   fundamentals_ready: boolean;
+  fundamentals_sources?: string[];
+  fundamentals_updated_at?: string | null;
   config_details: {
     formal: boolean;
     warmup_start?: string | null;
@@ -521,5 +523,56 @@ export function syncFactorGmValidation(
       factorName: payload.factorName || undefined,
       expression: payload.expression || undefined,
     }),
+  });
+}
+
+export interface FundamentalProviderInfo {
+  name: string;
+  label: string;
+  description: string;
+}
+
+export interface FundamentalProvidersPayload {
+  providers: FundamentalProviderInfo[];
+  externalDir: string;
+  externalFiles: string[];
+}
+
+export interface ExternalFundamentalsImportResult {
+  path?: string | null;
+  rows: number;
+  added_rows?: number;
+  fields?: string[];
+  sources?: string[];
+  products?: number;
+  imported_files?: string[];
+  outliers_removed?: number;
+  duplicates_removed?: number;
+  dropped_sparse_fields?: string[];
+  unmapped_products?: string[];
+}
+
+export function fetchFundamentalProviders(configPath: string) {
+  return request<FundamentalProvidersPayload>('/api/v1/futures/fundamentals/providers?' + futuresQuery(configPath));
+}
+
+export function fetchFundamentalTemplate() {
+  return request<{ filename: string; csv: string }>('/api/v1/futures/fundamentals/template');
+}
+
+export function importExternalFundamentals(
+  configPath: string,
+  payload: {
+    filePath?: string;
+    filename?: string;
+    contentBase64?: string;
+    sourceName?: string;
+    minDateCoverage?: number;
+    ffillMaxDays?: number;
+  } = {},
+) {
+  return request<ExternalFundamentalsImportResult>('/api/v1/futures/fundamentals/import', {
+    method: 'POST',
+    body: JSON.stringify({ configPath, ...payload }),
   });
 }

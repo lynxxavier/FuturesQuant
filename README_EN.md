@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" />
   <img src="https://img.shields.io/badge/Python-3.12+-3776AB.svg" alt="Python 3.12+" />
-  <img src="https://img.shields.io/badge/Tests-114%20Passed-10b981.svg" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/Tests-117%20Passed-10b981.svg" alt="Tests Passing" />
   <img src="https://img.shields.io/badge/Market-China%20Futures%20(6%20Exchanges)-f59e0b.svg" alt="China Futures" />
   <a href="README.md"><img src="https://img.shields.io/badge/文档-中文-6366f1.svg" alt="中文文档" /></a>
 </p>
@@ -82,7 +82,7 @@ FuturesQuant is built on top of the open-source evolutionary alpha-mining framew
 
 ## Built for Real Futures Trading (Not Copy-Pasted Stock Logic)
 
-- **Futures-Native Data (26 Built-In Fields + Warehouse Receipts)**: All 6 Chinese futures exchanges (SHFE, INE, DCE, CZCE, GFEX, CFFEX) with roll-adjusted continuous prices (`$adj_*`), total product open interest, full term-structure curve (`$term_structure`, `$curve_slope`, `$curve_curvature`, `$basis_momentum`), roll-adjusted 4-chain processing margins (`$chain_margin`), and point-in-time exchange warehouse receipts (auto-dropping sparse fields).
+- **Futures-Native Data (26 Built-In Fields + AkShare Spot/Basis/Inventory + GM Receipts + External Connector)**: All 6 Chinese futures exchanges (SHFE, INE, DCE, CZCE, GFEX, CFFEX) with roll-adjusted continuous prices (`$adj_*`), total product open interest, full term-structure curve (`$term_structure`, `$curve_slope`, `$curve_curvature`, `$basis_momentum`), roll-adjusted 4-chain processing margins (`$chain_margin`), one-click **AkShare** full-history 99qh inventory (with YoY & 3-year causal rank) + 100ppi daily spot/basis, **GM3** exchange warehouse receipts, and an **External Fundamentals Connector** (CSV / Parquet / Excel wide & long tables + pluggable Python provider registry) — all point-in-time aligned with outlier & coverage guards.
 - **Strict Anti-Leakage & Hard Statistical Gates**: 3-way split (train / 21-day expanding validation / sealed test with SQLite audit lock), Newey-West adjusted t-stats, global multiple-testing haircut $\sqrt{2\ln N}$, orthogonal incremental IC vs baseline/classic styles/library, correlation cap ($\le 0.80$), roll-day attribution, and fail-closed formal mode.
 - **Horizon-Aligned Real-Contract GM3 Backtests**: Rebalances on the exact `label_horizon_days` cadence (1 / 5 / 10 / 20 days) while rolling switching/expiring contracts on off-days. Passing and approved factors auto-sync their full validation-period backtests into your GoldMiner strategy, with one-click manual sync from the Factor Library UI.
 

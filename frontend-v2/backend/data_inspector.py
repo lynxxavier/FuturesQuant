@@ -78,6 +78,25 @@ FIELD_DESC_ZH = {
     "top20_net_oi": "前 20 会员净多空比 [-1, 1]",
     "top20_oi_conc": "前 20 会员持仓集中度",
     "top20_volume": "前 20 会员成交总量",
+    "spot_price": "现货市场报价（AkShare 生意社 100ppi）",
+    "spot_basis_rate": "主力期现基差率 (现货-主力)/现货（正=现货升水/贴水溢价）",
+    "near_basis_rate": "近月期现基差率 (现货-近月)/现货",
+    "spot_basis_chg20": "20 日现货基差率变化（基差走强动量）",
+    "inventory": "99期货网大宗商品全历史周度库存（严格前向对齐）",
+    "inventory_chg_pct": "库存环比变化率（去库为负、累库为正）",
+    "inventory_yoy": "库存 52 周同比变化率（剔除季节性）",
+    "inventory_rank_3y": "库存近 3 年滚动历史分位 [0, 1]（0=极度紧缺）",
+}
+
+AKSHARE_FIELD_UNITS = {
+    "spot_price": "CNY",
+    "spot_basis_rate": "fraction",
+    "near_basis_rate": "fraction",
+    "spot_basis_chg20": "fraction",
+    "inventory": "lots_or_tons",
+    "inventory_chg_pct": "fraction",
+    "inventory_yoy": "fraction",
+    "inventory_rank_3y": "percentile_0_1",
 }
 
 
@@ -226,22 +245,62 @@ def build_data_inventory(config: FuturesConfig) -> dict[str, Any]:
             ],
         })
 
-    # Fundamentals group: show both standard GM fundamental fields and any custom synced fields
-    all_fund_names = list(FUNDAMENTAL_FIELD_UNITS.keys()) + sorted(synced_fund_fields - set(FUNDAMENTAL_FIELD_UNITS.keys()))
+    # Fundamentals groups: split cleanly into AkShare, GM, and user External custom fields
+    ak_names = list(AKSHARE_FIELD_UNITS.keys())
+    gm_names = list(FUNDAMENTAL_FIELD_UNITS.keys())
+    known_fund = set(ak_names) | set(gm_names)
+    ext_names = sorted(synced_fund_fields - known_fund)
+
     field_groups.append({
-        "key": "fundamentals",
-        "label": "掘金基本面（仓单 / 会员持仓）",
+        "key": "akshare_fundamentals",
+        "label": "AkShare 基本面（99期货全历史库存 + 生意社现货与基差）",
         "items": [
             {
                 "name": f"${n}",
-                "unit": FUNDAMENTAL_FIELD_UNITS.get(n, "custom"),
-                "description": FIELD_DESC_ZH.get(n, "自定义点时基本面字段"),
+                "unit": AKSHARE_FIELD_UNITS.get(n, ""),
+                "description": FIELD_DESC_ZH.get(n, ""),
                 "available": n in synced_fund_fields,
                 "rows": fund_field_counts.get(n, 0),
             }
-            for n in all_fund_names
+            for n in ak_names
         ],
     })
+    field_groups.append({
+        "key": "gm_fundamentals",
+        "label": "掘金基本面（交易所注册仓单 / 会员持仓）",
+        "items": [
+            {
+                "name": f"${n}",
+                "unit": FUNDAMENTAL_FIELD_UNITS.get(n, ""),
+                "description": FIELD_DESC_ZH.get(n, ""),
+                "available": n in synced_fund_fields,
+                "rows": fund_field_counts.get(n, 0),
+            }
+            for n in gm_names
+        ],
+    })
+    if ext_names:
+        field_groups.append({
+            "key": "external_fundamentals",
+            "label": "外部导入自定义基本面（Wind / 钢联 / CSV / Parquet）",
+            "items": [
+                {
+                    "name": f"${n}",
+                    "unit": "external",
+                    "description": FIELD_DESC_ZH.get(n, "外部导入点时基本面字段"),
+                    "available": True,
+                    "rows": fund_field_counts.get(n, 0),
+                }
+                for n in ext_names
+            ],
+        })
+
+    fund_summary_meta: dict[str, Any] = {}
+    if bars_dir and (bars_dir / "fundamentals_summary.json").is_file():
+        try:
+            fund_summary_meta = json.loads((bars_dir / "fundamentals_summary.json").read_text(encoding="utf-8"))
+        except Exception:
+            fund_summary_meta = {}
 
     return {
         "snapshot_dir": str(bars_dir) if bars_dir else "",
@@ -252,6 +311,8 @@ def build_data_inventory(config: FuturesConfig) -> dict[str, Any]:
         "sectors": sectors_summary,
         "field_groups": field_groups,
         "fundamentals_ready": bool(synced_fund_fields),
+        "fundamentals_sources": fund_summary_meta.get("sources") or [],
+        "fundamentals_updated_at": fund_summary_meta.get("updated_at"),
         "config_details": {
             "formal": bool(config.formal),
             "warmup_start": str(config.formal.warmup_start) if config.formal else None,
