@@ -1,47 +1,48 @@
 # FuturesQuant
 
-A **dual-model LLM factor mining, rigorous statistical validation, and real-contract backtesting system** built specifically for Chinese commodity and financial futures. Derived from [QuantaAlpha](https://github.com/QuantaAlpha/QuantaAlpha) (MIT License) with deep futures-specific engineering.
+An AI-powered **multi-factor mining, validation, and real-contract backtesting workbench** built specifically for Chinese commodity and financial futures (derived from [QuantaAlpha](https://github.com/QuantaAlpha/QuantaAlpha), MIT License).
 
-## Dual-Model Collaboration Architecture
-
-Using a single LLM end-to-end for futures factor mining creates an awkward trade-off:
-- **Frontier model everywhere**: expensive and slow across candidate generation, mutation, crossover, and feedback loops.
-- **Fast/cheap model everywhere**: converges on redundant momentum/moving-average tweaks and rationalizes noisy single-split ICs.
-
-FuturesQuant separates research into three clear layers — **Strong Model (Research Supervisor) + Fast Worker Model (Template Translator) + Deterministic Engine (Statistical Gatekeeper)**:
-
-```mermaid
-flowchart TD
-    S["Strong Model · Research Supervisor (Plan)<br/>Proposes 4 complementary hypotheses from available futures fields & classic families"] --> W1["Fast Worker Model (Round 1 Generation)<br/>Translates hypotheses into formula templates + parameter grids"]
-    W1 --> P1["Deterministic Engine (Expand / Train / Diagnose / Hard Gates)<br/>AST checks · Qlib rolling validation · Rich diagnostics · Incremental IC · MT haircut"]
-    P1 --> M["Strong Model · Research Supervisor (Mid-Run Review)<br/>Reads yearly/sector/roll/turnover/incremental diagnostics -> CONTINUE / REDIRECT / STOP"]
-    M -->|CONTINUE / REDIRECT| W2["Fast Worker Model (Round 2 Mutation & Crossover)<br/>Refines promising directions under supervisor constraints"]
-    W2 --> P2["Deterministic Engine (Hard Gates + GM Validation Sync)<br/>Auto-syncs gate-passing candidates to GM3 validation backtest"]
-    P2 --> F["Strong Model · Research Supervisor (Final Review)<br/>Selects ACCEPT / REJECT strictly among hard-gate-eligible candidates"]
-    F -->|ACCEPT & Freeze| G["Sealed Test-Period GM Backtest (--gm-backtest after test_end)"]
-```
-
-### Role Separation
-
-| Role | Integration | Owns | Explicitly Does NOT Own |
-|---|---|---|---|
-| **Strong Model (Supervisor)** | OpenAI Chat Completions / Responses API / Local Agent Inbox | ① **Planning**: designs complementary futures hypotheses grounded in actually available fields & classic factor families, with falsifiers and controls<br/>② **Mid-Run Review**: inspects multi-dimensional validation diagnostics (by-year/by-sector IC, 1/5/10/20d open-to-open decay, cost-adjusted Sharpe, roll-day share, orthogonal incremental IC) and redirects exploration<br/>③ **Final Review**: approves or rejects strictly from hard-gate-eligible candidates based on economic logic & library diversity | Does not brute-force expressions; **cannot bypass deterministic statistical gates**; never sees sealed test data |
-| **Fast Worker Model** | WorkBuddy or any cost-effective OpenAI-compatible model (e.g. DeepSeek Flash) | Translates research plans into **`template + params`** specs and runs evolutionary mutation, crossover, and validation evidence summaries | Does not set macro direction, approve winners, or expand unbounded parameter grids |
-| **Deterministic Engine** | Python + Qlib / LightGBM + GM SDK | Capped template expansion, AST & anti-lookahead validation, 21-day expanding-window training, full diagnostics, **hard statistical gates** (including global multiple-testing penalty $\sqrt{2\ln N}$ and correlation cap $\le 0.80$), automatic GM validation backtest sync, tamper-checked resume, and token budgeting | — |
-
-### Budgets, Checkpoints & Resume
-- **Minimal strong-model footprint**: Under the default broad-and-shallow formal config (`directions: 4`, `rounds: 2`, `review_after_round: 1`, `candidates_per_round: 6`), the strong model runs **at most 3 calls** (plan + mid-run review + final review), while high-volume candidate generation stays on the fast worker.
-- **Separate token ledgers & live UI**: Independent call/token limits for supervisor vs worker, live mining progress tracker, and a dedicated supervisor token monitor panel.
-- **Tamper-verified resume**: Paused runs resume via `--resume-from <run_id>` with checkpoint hash verification, reusing completed LLM calls without double-spending.
+In plain terms, it automates the full research loop — **brainstorming hypotheses → writing factor formulas → stress-testing → syncing real-contract backtests to GoldMiner (GM3)** — while using **Dual-Model Collaboration so every token is spent where it actually matters**.
 
 ---
 
-## Key Capabilities
+## Core Idea: Dual-Model Collaboration (Spend Tokens Where They Count)
 
-- **Point-in-Time Futures Data & 26 Built-In Fields**: Covers all 6 Chinese futures exchanges (SHFE, INE, DCE, CZCE, GFEX, CFFEX) with roll-adjusted continuous OHLC (`$adj_*`), total product OI/volume (`$total_product_oi`, `$dominant_oi_share`), full term-structure curve (`$term_structure`, `$curve_slope`, `$curve_curvature`, `$basis_momentum`, `$days_to_expiry`), roll-adjusted 4-chain processing margins (`$chain_margin`), and full-history exchange warehouse receipts aligned via `available_at <= decision_at`.
-- **Anti-Leakage & Hard Statistical Gates**: 3-way split (train / expanding validation / sealed test with SQLite audit lock), Newey-West adjusted t-stats, global multiple-testing haircut $\sqrt{2\ln N}$, orthogonalized incremental IC vs baseline + classic styles + prior library, roll-day attribution, and fail-closed formal enforcement.
-- **Horizon-Aligned GM Real-Contract Backtesting**: Automatically rebalances every `label_horizon_days` (1 / 5 / 10 / 20 trading days) while rolling switching/expiring contracts on non-rebalance days; auto-syncs gate-passing and approved candidates' validation-period backtests into GoldMiner (GM3) without touching the sealed test set.
-- **Web Research Workbench**: React + Vite + FastAPI dashboard with data inventory & table preview, interactive split slider, live progress & token panels, AST-deduplicated factor library with one-click GM validation sync.
+Using a single LLM for everything in quant factor mining usually fails in one of two ways:
+- **Frontier model for everything**: burns tokens and time on repetitive formula drafting, parameter tweaks, and routine logs.
+- **Cheap fast model for everything**: gets stuck generating look-alike moving-average/momentum tweaks and makes up stories for lucky in-sample noise.
+
+FuturesQuant mirrors a real quant desk (**Research Director + Junior Analyst + Deterministic Code**) so expensive reasoning is used sparingly and mechanical work costs zero tokens:
+
+```mermaid
+flowchart TD
+    S["1. Strong Model as Research Director (Low-Volume, High-Value Tokens)<br/>Reviews available futures data and plans 4 distinct economic hypotheses"] --> W1["2. Fast Worker Model as Executor (Cheap Tokens)<br/>Turns each hypothesis into formula templates + parameter ranges"]
+    W1 --> P1["3. Local Python Engine (Zero Tokens)<br/>Expands grids · Checks syntax & lookahead · Runs rolling validation · Enforces hard gates"]
+    P1 --> M["4. Strong Model Mid-Run Review (Call #2)<br/>Reads yearly/sector/roll/turnover/incremental report -> CONTINUE, REDIRECT, or STOP"]
+    M -->|CONTINUE / REDIRECT| W2["5. Fast Worker Refines & Combines Promising Candidates (Round 2)"]
+    W2 --> P2["6. Local Engine Re-Checks Gates + Auto-Syncs Passing Factors to GM3"]
+    P2 --> F["7. Strong Model Final Approval (Call #3)<br/>Picks the most logical, non-redundant winner strictly among gate-passing candidates"]
+    F -->|Approved & Frozen| G["8. Sealed Test-Period GM Backtest (Run Separately After Test Period Ends)"]
+```
+
+### Who Does What
+
+| Role | What It Does | What It Never Does | Token Cost |
+|---|---|---|---|
+| **Strong Model (Research Director)**<br/>OpenAI / Responses / Local Agent | **Thinking & oversight**: proposes complementary futures hypotheses, reads full diagnostics to redirect exploration, and makes the final economic/diversity call | Does not brute-force formulas; **cannot override statistical hard gates**; never sees sealed test data | **Minimal**: defaults to **3 calls total** per run (plan + mid-review + final) |
+| **Fast Worker Model**<br/>WorkBuddy or any low-cost OpenAI-compatible model | **Translation & iteration**: turns plans into `template + params` specs, handles mutation/crossover and validation summaries | Does not set macro direction, approve winners, or run unbounded grid searches | **Low**: cheap per-token execution with strict call/token caps |
+| **Local Engine (Zero Tokens)**<br/>Python + Qlib/LightGBM + GM SDK | **Everything deterministic**: capped grid expansion, AST & anti-lookahead checks, rolling training, full diagnostics, hard statistical gates, automatic GM3 validation sync, tamper-checked resume | — | **0 tokens** |
+
+> **In short**: use expensive intelligence only for **direction, course-correction, and final review**, cheap speed for **formula translation**, and zero-token code for **expansion, scoring, and hard statistical filtering**. Separate token budgets and **checkpoint resume** (`--resume-from`) ensure interruptions never waste prior spend.
+
+---
+
+## Built for Real Futures Trading (Not Copy-Pasted Stock Logic)
+
+- **Futures-Native Data (26 Built-In Fields + Warehouse Receipts)**: All 6 Chinese futures exchanges (SHFE, INE, DCE, CZCE, GFEX, CFFEX) with roll-adjusted continuous prices (`$adj_*`), total product open interest, full term-structure curve (`$term_structure`, `$curve_slope`, `$curve_curvature`, `$basis_momentum`), roll-adjusted 4-chain processing margins (`$chain_margin`), and point-in-time exchange warehouse receipts (auto-dropping sparse fields).
+- **Strict Anti-Leakage & Hard Statistical Gates**: 3-way split (train / 21-day expanding validation / sealed test with SQLite audit lock), Newey-West adjusted t-stats, global multiple-testing haircut $\sqrt{2\ln N}$, orthogonal incremental IC vs baseline/classic styles/library, correlation cap ($\le 0.80$), roll-day attribution, and fail-closed formal mode.
+- **Horizon-Aligned Real-Contract GM3 Backtests**: Rebalances on the exact `label_horizon_days` cadence (1 / 5 / 10 / 20 days) while rolling switching/expiring contracts on off-days. Passing and approved factors auto-sync their full validation-period backtests into your GoldMiner strategy, with one-click manual sync from the Factor Library UI.
+- **Local Web Workbench**: React + Vite + FastAPI dashboard with data explorer, interactive split slider, live mining & supervisor token monitor, AST-deduplicated factor library, and backtest reports.
 
 ---
 
@@ -57,16 +58,16 @@ cd frontend-v2
 npm install
 ```
 
-Copy `.env.example` to `.env` (or store `FuturesQuant/GM` in Windows Credential Manager). No market data, credentials, or factor databases are bundled in this repository.
+Copy `.env.example` to `.env` (or save `FuturesQuant/GM` in Windows Credential Manager). No market data, credentials, or factor databases are bundled.
 
 ```powershell
 # Run full test suite
 .\.venv\Scripts\python.exe -m pytest tests/ -q
 
-# Validation-only research diagnostics (no LLM calls)
+# Validation-only diagnostics (0 LLM tokens)
 .\.venv\Scripts\python.exe -m quantaalpha.futures -c configs/futures.formal.yaml --research --horizon 5
 
-# Dual-model collaborative mining
+# Dual-model collaborative factor mining
 .\.venv\Scripts\python.exe -m quantaalpha.futures -c <your_snapshot/futures.yaml> --agent
 ```
 
@@ -81,4 +82,4 @@ Copy `.env.example` to `.env` (or store `FuturesQuant/GM` in Windows Credential 
 
 Licensed under the [MIT License](LICENSE). Derived from [QuantaAlpha](https://github.com/QuantaAlpha/QuantaAlpha) (MIT License, [arXiv:2602.07085](https://arxiv.org/abs/2602.07085)). Optional local model gateway UI is compatible with [WorkBuddy Manager](https://github.com/ithtelab/workbuddy-manager) (MIT License, installed separately).
 
-This project is for quantitative research and educational purposes only and does **not** constitute investment advice.
+For quantitative research and educational use only — **not investment advice**.
