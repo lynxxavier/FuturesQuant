@@ -1,4 +1,23 @@
-# FuturesQuant
+<p align="center">
+  <img src="docs/futuresquant-icon.png" alt="FuturesQuant" width="96" height="96" />
+</p>
+
+<h1 align="center">FuturesQuant</h1>
+
+<p align="center">
+  <strong>Dual-Model LLM Multi-Factor Mining, Rigorous Validation &amp; Real-Contract Backtesting Workbench for Chinese Futures</strong><br/>
+  <em>Spend Tokens Where They Count: Strong Model Directs &amp; Approves · Fast Model Translates Templates · Local Engine Enforces Hard Gates at Zero Tokens</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Python-3.12+-3776AB.svg" alt="Python 3.12+" />
+  <img src="https://img.shields.io/badge/Tests-114%20Passed-10b981.svg" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/Market-China%20Futures%20(6%20Exchanges)-f59e0b.svg" alt="China Futures" />
+  <a href="README.md"><img src="https://img.shields.io/badge/文档-中文-6366f1.svg" alt="中文文档" /></a>
+</p>
+
+---
 
 An AI-powered **multi-factor mining, validation, and real-contract backtesting workbench** built specifically for Chinese commodity and financial futures (derived from [QuantaAlpha](https://github.com/QuantaAlpha/QuantaAlpha), MIT License).
 
@@ -14,26 +33,33 @@ Using a single LLM for everything in quant factor mining usually fails in one of
 
 FuturesQuant mirrors a real quant desk (**Research Director + Junior Analyst + Deterministic Code**) so expensive reasoning is used sparingly and mechanical work costs zero tokens:
 
-```mermaid
-flowchart TD
-    S["1. Strong Model as Research Director (Low-Volume, High-Value Tokens)<br/>Reviews available futures data and plans 4 distinct economic hypotheses"] --> W1["2. Fast Worker Model as Executor (Cheap Tokens)<br/>Turns each hypothesis into formula templates + parameter ranges"]
-    W1 --> P1["3. Local Python Engine (Zero Tokens)<br/>Expands grids · Checks syntax & lookahead · Runs rolling validation · Enforces hard gates"]
-    P1 --> M["4. Strong Model Mid-Run Review (Call #2)<br/>Reads yearly/sector/roll/turnover/incremental report -> CONTINUE, REDIRECT, or STOP"]
-    M -->|CONTINUE / REDIRECT| W2["5. Fast Worker Refines & Combines Promising Candidates (Round 2)"]
-    W2 --> P2["6. Local Engine Re-Checks Gates + Auto-Syncs Passing Factors to GM3"]
-    P2 --> F["7. Strong Model Final Approval (Call #3)<br/>Picks the most logical, non-redundant winner strictly among gate-passing candidates"]
-    F -->|Approved & Frozen| G["8. Sealed Test-Period GM Backtest (Run Separately After Test Period Ends)"]
-```
+<p align="center">
+  <img src="docs/dual_model_architecture.svg" alt="FuturesQuant Dual-Model Architecture" width="100%" />
+</p>
 
 ### Who Does What
 
 | Role | What It Does | What It Never Does | Token Cost |
 |---|---|---|---|
-| **Strong Model (Research Director)**<br/>OpenAI / Responses / Local Agent | **Thinking & oversight**: proposes complementary futures hypotheses, reads full diagnostics to redirect exploration, and makes the final economic/diversity call | Does not brute-force formulas; **cannot override statistical hard gates**; never sees sealed test data | **Minimal**: defaults to **3 calls total** per run (plan + mid-review + final) |
-| **Fast Worker Model**<br/>WorkBuddy or any low-cost OpenAI-compatible model | **Translation & iteration**: turns plans into `template + params` specs, handles mutation/crossover and validation summaries | Does not set macro direction, approve winners, or run unbounded grid searches | **Low**: cheap per-token execution with strict call/token caps |
+| **Strong Model (Research Director)**<br/>Compatible with GPT / Claude / Gemini APIs or Local Agent | **Thinking & oversight**: proposes complementary futures hypotheses, reads full diagnostics to redirect exploration, and makes the final economic/diversity call | Does not brute-force formulas; **cannot override statistical hard gates**; never sees sealed test data | **Minimal**: defaults to **3 calls total** per run (plan + mid-review + final) |
+| **Fast Worker Model**<br/>Compatible with DeepSeek / Qwen / WorkBuddy or any low-cost OpenAI-compatible API | **Translation & iteration**: turns plans into `template + params` specs, handles mutation/crossover and validation summaries | Does not set macro direction, approve winners, or run unbounded grid searches | **Low**: cheap per-token execution with strict call/token caps |
 | **Local Engine (Zero Tokens)**<br/>Python + Qlib/LightGBM + GM SDK | **Everything deterministic**: capped grid expansion, AST & anti-lookahead checks, rolling training, full diagnostics, hard statistical gates, automatic GM3 validation sync, tamper-checked resume | — | **0 tokens** |
 
-> **In short**: use expensive intelligence only for **direction, course-correction, and final review**, cheap speed for **formula translation**, and zero-token code for **expansion, scoring, and hard statistical filtering**. Separate token budgets and **checkpoint resume** (`--resume-from`) ensure interruptions never waste prior spend.
+---
+
+## Workbench Screenshots
+
+### 1. Factor Mining Cockpit (Interactive Split Slider & Dual-Model Controls)
+![Factor Mining Cockpit](docs/screenshots/mining_cockpit.png)
+
+### 2. Strong-Model Token & Cost Monitor
+![Supervisor Token Monitor](docs/screenshots/token_monitor.png)
+
+### 3. Market Data Inventory & 26+ Futures-Native Fields
+![Data Inventory](docs/screenshots/data_inventory.png)
+
+### 4. AST-Deduplicated Factor Library & Horizon-Aligned GM3 Backtests
+![Factor Library](docs/screenshots/factor_library.png)
 
 ---
 
@@ -42,7 +68,6 @@ flowchart TD
 - **Futures-Native Data (26 Built-In Fields + Warehouse Receipts)**: All 6 Chinese futures exchanges (SHFE, INE, DCE, CZCE, GFEX, CFFEX) with roll-adjusted continuous prices (`$adj_*`), total product open interest, full term-structure curve (`$term_structure`, `$curve_slope`, `$curve_curvature`, `$basis_momentum`), roll-adjusted 4-chain processing margins (`$chain_margin`), and point-in-time exchange warehouse receipts (auto-dropping sparse fields).
 - **Strict Anti-Leakage & Hard Statistical Gates**: 3-way split (train / 21-day expanding validation / sealed test with SQLite audit lock), Newey-West adjusted t-stats, global multiple-testing haircut $\sqrt{2\ln N}$, orthogonal incremental IC vs baseline/classic styles/library, correlation cap ($\le 0.80$), roll-day attribution, and fail-closed formal mode.
 - **Horizon-Aligned Real-Contract GM3 Backtests**: Rebalances on the exact `label_horizon_days` cadence (1 / 5 / 10 / 20 days) while rolling switching/expiring contracts on off-days. Passing and approved factors auto-sync their full validation-period backtests into your GoldMiner strategy, with one-click manual sync from the Factor Library UI.
-- **Local Web Workbench**: React + Vite + FastAPI dashboard with data explorer, interactive split slider, live mining & supervisor token monitor, AST-deduplicated factor library, and backtest reports.
 
 ---
 
