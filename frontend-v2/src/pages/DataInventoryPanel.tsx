@@ -110,10 +110,11 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
 
       {/* Top 4 KPI summary tiles */}
       {inventory && (
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="wb-subcard py-2.5">
-            <div className="text-[11px] text-muted-foreground">行情时间跨度</div>
-            <div className="mt-1 text-sm font-semibold tabular-nums text-foreground">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="wb-subcard fq-stat-card relative overflow-hidden py-3">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-indigo-500/90 to-violet-500/40" />
+            <div className="text-[11px] font-medium text-muted-foreground">行情时间跨度</div>
+            <div className="mt-1.5 text-sm font-bold tabular-nums text-foreground">
               {snap?.first && snap?.last ? `${snap.first} ~ ${snap.last}` : '—'}
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
@@ -121,9 +122,10 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
             </div>
           </div>
 
-          <div className="wb-subcard py-2.5">
-            <div className="text-[11px] text-muted-foreground">覆盖品种 / 合约</div>
-            <div className="mt-1 text-base font-semibold tabular-nums text-foreground">
+          <div className="wb-subcard fq-stat-card relative overflow-hidden py-3">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-500/90 to-cyan-500/40" />
+            <div className="text-[11px] font-medium text-muted-foreground">覆盖品种 / 合约</div>
+            <div className="mt-1.5 text-base font-bold tabular-nums text-foreground">
               {fmtNum(snap?.products)} 品种 · {fmtNum(snap?.contracts)} 合约
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
@@ -131,9 +133,10 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
             </div>
           </div>
 
-          <div className="wb-subcard py-2.5">
-            <div className="text-[11px] text-muted-foreground">有效日线数据量</div>
-            <div className="mt-1 text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <div className="wb-subcard fq-stat-card relative overflow-hidden py-3">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-emerald-500/90 to-teal-500/40" />
+            <div className="text-[11px] font-medium text-muted-foreground">有效日线数据量</div>
+            <div className="mt-1.5 text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
               {fmtNum(snap?.daily_bars ?? inventory.tables.find(t => t.key === 'bars')?.rows)}
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
@@ -141,13 +144,14 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
             </div>
           </div>
 
-          <div className="wb-subcard py-2.5">
-            <div className="text-[11px] text-muted-foreground">快照体积 / 可用字段</div>
-            <div className="mt-1 text-base font-semibold tabular-nums text-foreground">
+          <div className="wb-subcard fq-stat-card relative overflow-hidden py-3">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-violet-500/90 to-fuchsia-500/40" />
+            <div className="text-[11px] font-medium text-muted-foreground">快照体积 / 可用字段</div>
+            <div className="mt-1.5 text-base font-bold tabular-nums text-foreground">
               {fmtBytes(inventory.total_size_bytes)} · {totalFields} 字段
             </div>
-            <div className={'mt-0.5 text-[11px] ' + (inventory.fundamentals_ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')}>
-              {inventory.fundamentals_ready ? '仓单/基本面已就绪' : '基本面待同步（含复权价/曲线/利润）'}
+            <div className={'mt-0.5 text-[11px] font-medium ' + (inventory.fundamentals_ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')}>
+              {inventory.fundamentals_ready ? '仓单 / 现货基差 / 基本面已就绪' : '基本面待同步（含复权价/曲线/利润）'}
             </div>
           </div>
         </div>
@@ -155,7 +159,7 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
 
       {/* Sub-view tabs */}
       {inventory && (
-        <div className="flex flex-wrap gap-1 rounded-xl border border-border/70 bg-background p-1 w-fit">
+        <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-border/80 bg-muted/45 p-1 backdrop-blur-sm">
           {([
             ['tables', '数据表与明细预览', Table2],
             ['coverage', '交易所与板块品种', Database],
@@ -166,8 +170,10 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ' + (
-                tab === key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              className={'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ' + (
+                tab === key
+                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/20'
+                  : 'text-muted-foreground hover:bg-background/70 hover:text-foreground'
               )}
             >
               <Icon size={13} />{label}
@@ -179,7 +185,7 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
       {/* Tab 1: Tables inventory + interactive row preview */}
       {inventory && tab === 'tables' && (
         <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {inventory.tables.map(t => {
               const active = selectedTable === t.key;
               return (
@@ -188,11 +194,11 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
                   type="button"
                   disabled={!t.exists}
                   onClick={() => { setSelectedTable(t.key); setOffset(0); }}
-                  className={'wb-subcard py-2.5 text-left transition ' + (
+                  className={'wb-subcard py-2.5 text-left transition-all ' + (
                     active
-                      ? 'ring-2 ring-primary/60 bg-background'
+                      ? 'border-primary/45 bg-primary/[0.05] ring-2 ring-primary/35 shadow-sm'
                       : t.exists
-                        ? 'hover:bg-accent/50'
+                        ? 'hover:border-primary/25 hover:bg-accent/55'
                         : 'opacity-55 cursor-not-allowed'
                   )}
                 >
@@ -395,21 +401,24 @@ export function DataInventoryPanel({ configPath, revision }: Props) {
                 {group.items.map(item => (
                   <div
                     key={item.name}
-                    className={'flex items-start justify-between gap-2 rounded-[10px] px-2.5 py-2 text-xs ' + (
-                      item.available ? 'bg-muted/60' : 'border border-dashed border-border/80 bg-background opacity-70'
+                    className={'flex items-start justify-between gap-2 rounded-[11px] border px-2.5 py-2 text-xs transition-colors ' + (
+                      item.available
+                        ? 'border-border/70 bg-background/70 hover:border-primary/35 hover:bg-primary/[0.03]'
+                        : 'border-dashed border-border/80 bg-muted/30 opacity-70'
                     )}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <code className="font-mono font-medium text-foreground">{item.name}</code>
+                        <span className={'h-1.5 w-1.5 shrink-0 rounded-full ' + (item.available ? 'bg-emerald-500' : 'bg-amber-400')} />
+                        <code className="font-mono font-semibold text-foreground">{item.name}</code>
                         {!item.available && (
                           <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">待同步</span>
                         )}
                         {item.rows ? (
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 tabular-nums">{fmtNum(item.rows)} 行</span>
+                          <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">{fmtNum(item.rows)} 行</span>
                         ) : null}
                       </div>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">{item.description || item.unit}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{item.description || item.unit}</p>
                     </div>
                     {item.available && (
                       <button

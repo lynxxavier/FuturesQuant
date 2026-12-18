@@ -54,9 +54,10 @@ export function SupervisorTokenPanel({ stats, profile, onRefresh, onInspectRun }
 
       {/* Key metrics strip */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="wb-subcard py-2.5">
+        <div className="wb-subcard relative overflow-hidden py-2.5">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 to-blue-400" />
           <div className="text-[11px] text-muted-foreground">累计强模型 Tokens</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+          <div className="mt-1 text-lg font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
             {fmtInt(summary?.supervisor_total_tokens ?? 0)}
           </div>
           <div className="text-[11px] text-muted-foreground tabular-nums">
@@ -64,9 +65,10 @@ export function SupervisorTokenPanel({ stats, profile, onRefresh, onInspectRun }
           </div>
         </div>
 
-        <div className="wb-subcard py-2.5">
+        <div className="wb-subcard relative overflow-hidden py-2.5">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-400" />
           <div className="text-[11px] text-muted-foreground">单次挖掘实测均耗</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <div className="mt-1 text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {fmtInt(summary?.supervisor_avg_tokens_per_run ?? 0)}
           </div>
           <div className="truncate text-[11px] text-muted-foreground tabular-nums">
@@ -74,9 +76,10 @@ export function SupervisorTokenPanel({ stats, profile, onRefresh, onInspectRun }
           </div>
         </div>
 
-        <div className="wb-subcard py-2.5">
+        <div className="wb-subcard relative overflow-hidden py-2.5">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-500 to-indigo-400" />
           <div className="text-[11px] text-muted-foreground">预计 {plannedRuns} 次任务消耗</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
+          <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
             {fmtInt(calc.total)}
           </div>
           <div className="text-[11px] text-muted-foreground tabular-nums">
@@ -84,9 +87,10 @@ export function SupervisorTokenPanel({ stats, profile, onRefresh, onInspectRun }
           </div>
         </div>
 
-        <div className="wb-subcard py-2.5">
+        <div className="wb-subcard relative overflow-hidden py-2.5">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-500 to-orange-400" />
           <div className="text-[11px] text-muted-foreground">预计费用</div>
-          <div className="mt-1 text-lg font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+          <div className="mt-1 text-lg font-bold tabular-nums text-amber-600 dark:text-amber-400">
             {pricePerM === 0 ? '¥0.00' : `¥${calc.cost.toFixed(4)}`}
           </div>
           <div className="text-[11px] text-muted-foreground">
@@ -127,9 +131,9 @@ export function SupervisorTokenPanel({ stats, profile, onRefresh, onInspectRun }
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <div className={'h-full rounded-full transition-all ' + (calc.tight ? 'bg-amber-500' : 'bg-emerald-500')}
-              style={{ width: `${Math.min(100, Math.max(2, calc.ratio))}%` }} />
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
+            <div className={'h-full rounded-full transition-all duration-300 ' + (calc.tight ? 'bg-gradient-to-r from-amber-500 to-rose-500' : 'bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500')}
+              style={{ width: `${Math.min(100, Math.max(3, calc.ratio))}%` }} />
           </div>
           <span className={'shrink-0 text-[11px] tabular-nums ' + (calc.tight ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')}>
             {fmtInt(calc.single)} / {fmtInt(maxTokens)} 上限

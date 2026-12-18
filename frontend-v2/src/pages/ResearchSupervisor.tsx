@@ -63,7 +63,7 @@ function EndpointForm({ saved, onSave }: { saved?: SupervisorSettings; onSave: (
           placeholder={saved?.ready ? '相同地址可留空沿用' : '仅保存在本机'} /></label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button className="rounded-lg bg-primary px-3 py-2 text-primary-foreground disabled:opacity-50" type="submit" disabled={pending}>
+        <button className="fq-btn-primary rounded-lg px-3.5 py-2 text-xs font-medium disabled:opacity-50" type="submit" disabled={pending}>
           {pending ? '保存中…' : '保存强模型'}</button>
         <span className={muted}>密钥保存至 Windows 凭据管理器。更换地址时需重新填写。</span>
       </div>
@@ -85,10 +85,28 @@ export function ResearchSetup({ profile, budget, onBudget, onSave, locked }: Set
   ];
   return <fieldset disabled={locked} className="wb-subcard mt-3 min-w-0 space-y-4 p-4 text-sm">
     <EndpointForm saved={profile.supervisor} onSave={onSave} />
-    <div className="grid gap-2.5 border-t border-border/70 pt-3.5 md:grid-cols-3">
-      <div className="rounded-[12px] bg-muted/70 p-3"><span className="font-mono text-[11px] font-semibold text-foreground">01</span><b className="ml-2 text-xs text-foreground">强模型立项</b><p className={muted + ' mt-1'}>提出商品期货经济学假设、对照基线与证伪门槛</p></div>
-      <div className="rounded-[12px] bg-muted/70 p-3"><span className="font-mono text-[11px] font-semibold text-blue-600 dark:text-blue-400">02</span><b className="ml-2 text-xs text-foreground">快模型演化（WorkBuddy）</b><p className={muted + ' mt-1'}>批量生成表达式并做 AST 去重与 Qlib 滚动验证（共 {agent.rounds} 轮，第 {agent.review_after_round} 轮后强模型中期纠偏）</p></div>
-      <div className="rounded-[12px] bg-muted/70 p-3"><span className="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">03</span><b className="ml-2 text-xs text-foreground">强模型终审冻结</b><p className={muted + ' mt-1'}>{profile.config.formal ? '综合验证集 RankIC、配对增量与分板块稳健性决定是否冻结，至少 ' : '综合开发验证表现终审，至少 '}{agent.min_validation_days} 个有效验证日</p></div>
+    <div className="grid gap-3 border-t border-border/70 pt-3.5 md:grid-cols-3">
+      <div className="rounded-[12px] border border-indigo-500/20 bg-indigo-500/[0.04] p-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-5 items-center rounded-md bg-indigo-500/15 px-1.5 font-mono text-[10px] font-bold text-indigo-700 dark:text-indigo-300">01</span>
+          <b className="text-xs font-semibold text-foreground">强模型立项</b>
+        </div>
+        <p className={muted + ' mt-1.5 leading-relaxed'}>提出商品期货经济学假设、对照基线与证伪门槛</p>
+      </div>
+      <div className="rounded-[12px] border border-sky-500/20 bg-sky-500/[0.04] p-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-5 items-center rounded-md bg-sky-500/15 px-1.5 font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">02</span>
+          <b className="text-xs font-semibold text-foreground">快模型演化（WorkBuddy）</b>
+        </div>
+        <p className={muted + ' mt-1.5 leading-relaxed'}>批量生成表达式并做 AST 去重与 Qlib 滚动验证（共 {agent.rounds} 轮，第 {agent.review_after_round} 轮后强模型中期纠偏）</p>
+      </div>
+      <div className="rounded-[12px] border border-emerald-500/20 bg-emerald-500/[0.04] p-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-5 items-center rounded-md bg-emerald-500/15 px-1.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">03</span>
+          <b className="text-xs font-semibold text-foreground">强模型终审冻结</b>
+        </div>
+        <p className={muted + ' mt-1.5 leading-relaxed'}>{profile.config.formal ? '综合验证集 RankIC、配对增量与分板块稳健性决定是否冻结，至少 ' : '综合开发验证表现终审，至少 '}{agent.min_validation_days} 个有效验证日</p>
+      </div>
     </div>
     <details>
       <summary className="cursor-pointer text-primary">

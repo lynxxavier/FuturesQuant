@@ -240,9 +240,11 @@ export function FactorLibrary({
           className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/30"
         />
       </div>
-      <div className="flex flex-wrap gap-0.5 rounded-lg bg-background p-0.5 border border-border/70">
+      <div className="flex flex-wrap gap-0.5 rounded-lg border border-border/80 bg-muted/60 p-0.5">
         {scopes.map(([k, label]) => <button key={k} type="button" onClick={() => setScope(k)}
-          className={'rounded-md px-2.5 py-1 font-medium transition ' + (scope === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+          className={'rounded-md px-2.5 py-1 font-medium transition-all ' + (scope === k
+            ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+            : 'text-foreground/75 hover:bg-background/80 hover:text-foreground')}>
           {label}
         </button>)}
       </div>
@@ -312,8 +314,17 @@ export function FactorLibrary({
         const topGm = factor.gm_runs?.[0];
         const topGmVal = factor.gm_validation_runs?.[0];
         const isSyncing = syncingId === cid;
+        const accentBorder = factor.status === 'archived'
+          ? 'border-l-slate-300 dark:border-l-slate-700'
+          : topGm?.execution_verified
+            ? 'border-l-emerald-500'
+            : topGmVal
+              ? ((topGmVal.pnl_ratio ?? 0) >= 0 ? 'border-l-emerald-500' : 'border-l-sky-500')
+              : factor.formal_approved
+                ? 'border-l-indigo-500'
+                : 'border-l-slate-400/70';
 
-        return <div key={cid} className={'rounded-[14px] p-3.5 text-sm transition ' + (factor.status === 'archived' ? 'bg-background/60 opacity-65' : isChecked ? 'bg-background ring-1 ring-foreground/25 shadow-sm' : 'bg-background')}>
+        return <div key={cid} className={'rounded-[15px] border border-border/75 border-l-[3.5px] p-3.5 text-sm transition-all duration-200 ' + accentBorder + ' ' + (factor.status === 'archived' ? 'bg-card/55 opacity-65' : isChecked ? 'bg-card ring-1 ring-indigo-500/40 shadow-md shadow-indigo-500/10' : 'bg-card/95 shadow-sm hover:-translate-y-[1px] hover:border-indigo-500/35 hover:shadow-md')}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
               <input type="checkbox" checked={isChecked} onChange={() => toggleSelect(cid)}
@@ -363,16 +374,16 @@ export function FactorLibrary({
                     查看掘金记录
                   </button>
                 </div>}
-                {topGmVal && <div className="mt-1.5 inline-flex flex-wrap items-center gap-2 rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-xs text-sky-800 dark:text-sky-200 tabular-nums">
+                {topGmVal && <div className={'mt-1.5 inline-flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-1 text-xs tabular-nums ' + ((topGmVal.pnl_ratio ?? 0) >= 0 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200' : 'border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-200')}>
                   <ShieldCheck size={13} />
-                  <span>掘金验证回测（{topGmVal.strategy_name || '因子挖掘回测'}）</span>
-                  <span>净收益 <b>{fmtPct(topGmVal.pnl_ratio)}</b></span>
+                  <span className="font-medium">掘金验证回测（{topGmVal.strategy_name || '因子挖掘回测'}）</span>
+                  <span>净收益 <b className={(topGmVal.pnl_ratio ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'}>{fmtPct(topGmVal.pnl_ratio)}</b></span>
                   {topGmVal.pnl_ratio_annual != null && <span>年化 <b>{fmtPct(topGmVal.pnl_ratio_annual)}</b></span>}
                   {topGmVal.sharpe_ratio != null && <span>夏普 <b>{fmt(topGmVal.sharpe_ratio, 2)}</b></span>}
                   {topGmVal.max_drawdown != null && <span>回撤 <b>{fmtPct(-Math.abs(topGmVal.max_drawdown))}</b></span>}
-                  {topGmVal.rebalance_every != null && <span>每 {topGmVal.rebalance_every} 日调仓</span>}
+                  {topGmVal.rebalance_every != null && <span className="rounded bg-background/70 px-1.5 py-0.5 text-[11px]">每 {topGmVal.rebalance_every} 日调仓</span>}
                   {topGmVal.fill_count != null && <span>{topGmVal.fill_count} 笔成交</span>}
-                  {topGmVal.start && topGmVal.end && <span className="opacity-80">{topGmVal.start} ~ {topGmVal.end}</span>}
+                  {topGmVal.start && topGmVal.end && <span className="opacity-75">{topGmVal.start} ~ {topGmVal.end}</span>}
                 </div>}
               </div>
             </div>

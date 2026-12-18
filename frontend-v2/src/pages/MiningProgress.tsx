@@ -94,10 +94,10 @@ export function MiningProgress({
   const decisions = supervision?.decisions || [];
 
   const barColor =
-    status === 'completed' ? 'bg-emerald-500'
-    : status === 'failed' ? 'bg-red-500'
-    : status === 'paused' || inbox ? 'bg-amber-500'
-    : 'bg-emerald-500';
+    status === 'completed' ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+    : status === 'failed' ? 'bg-gradient-to-r from-rose-500 to-red-500'
+    : status === 'paused' || inbox ? 'bg-gradient-to-r from-amber-500 to-orange-500'
+    : 'bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500';
 
   return <div className={'wb-subcard mt-4 space-y-4 p-4 text-sm ' + (compact ? 'border border-border/60' : '')}>
     {/* Header & progress bar */}

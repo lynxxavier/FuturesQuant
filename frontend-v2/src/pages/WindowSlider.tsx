@@ -223,30 +223,37 @@ export function WindowSlider({ profile, value, disabled, problem, mining, onChan
       </div>
     </div>
     <div className={'mt-3 grid gap-2 sm:gap-3 ' + (hasWarmup ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3')}>
-      {hasWarmup && <div className="min-w-0 rounded-[14px] border border-dashed border-border bg-muted/70 px-3 py-2.5">
+      {hasWarmup && <div className="min-w-0 rounded-[14px] border border-dashed border-border bg-secondary/50 px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-medium text-muted-foreground">
           <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
-            <i className="h-2 w-2 rounded-full bg-zinc-400" />预热期
-            {formal && <span className="rounded bg-background px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">不可选</span>}
+            <i className="h-2 w-2 rounded-full bg-slate-400" />预热期
+            {formal && <span className="rounded-full bg-card px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground ring-1 ring-border/70">不可选</span>}
           </span>
-          <span className="tabular-nums text-foreground">{warmupCount} 日</span>
+          <span className="font-semibold tabular-nums text-foreground">{warmupCount} 日</span>
         </div>
         <div className="mt-1 flex flex-wrap gap-x-1 text-[11px] tabular-nums text-muted-foreground">
           <span>{warmupStart}</span><span className="hidden sm:inline">至</span><span>{warmupEnd}</span>
         </div>
         {formal && <div className="mt-1 text-[11px] text-muted-foreground">仅算指标 · 不进训练</div>}
       </div>}
-      {names.map((name, i) => <div key={name} className="min-w-0 rounded-[14px] bg-muted/70 px-3 py-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-medium" style={{color: inks[i]}}>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5"><i className="h-2 w-2 rounded-full bg-current" />{name}</span>
-          <span className="tabular-nums">{formal && i === 2 && missing && '已有 '}{count(i)} 日</span>
-        </div>
-        <div className="mt-1 flex flex-wrap gap-x-1 text-[11px] tabular-nums text-foreground/80">
-          <span>{days[cuts[i]]}</span><span className="hidden sm:inline">至</span><span>{days[cuts[i + 1] - 1]}</span>
-        </div>
-        {formal && <div className="mt-1 text-[11px] text-muted-foreground">{['初始模型训练', '滚动验证与因子筛选',
-          missing ? '封存待补齐' : '冻结后独立回测'][i]}</div>}
-      </div>)}
+      {names.map((name, i) => {
+        const bgTint = [
+          'border-t-blue-500 bg-blue-500/[0.04] dark:bg-blue-500/[0.08]',
+          'border-t-emerald-500 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]',
+          'border-t-violet-500 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]',
+        ][i];
+        return <div key={name} className={'min-w-0 rounded-[14px] border border-border/70 border-t-2 px-3 py-2.5 ' + bgTint}>
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold" style={{color: inks[i]}}>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5"><i className="h-2 w-2 rounded-full bg-current" />{name}</span>
+            <span className="tabular-nums">{formal && i === 2 && missing && '已有 '}{count(i)} 日</span>
+          </div>
+          <div className="mt-1 flex flex-wrap gap-x-1 text-[11px] tabular-nums text-foreground/80">
+            <span>{days[cuts[i]]}</span><span className="hidden sm:inline">至</span><span>{days[cuts[i + 1] - 1]}</span>
+          </div>
+          {formal && <div className="mt-1 text-[11px] text-muted-foreground">{['初始模型训练', '滚动验证与因子筛选',
+            missing ? '封存待补齐' : '冻结后独立回测'][i]}</div>}
+        </div>;
+      })}
     </div>
     <div className="mx-3 mt-3 select-none">
       {hasWarmup && <div className="relative mb-0.5 h-4 text-[11px] text-muted-foreground">
@@ -269,8 +276,15 @@ export function WindowSlider({ profile, value, disabled, problem, mining, onChan
             }} />}
           {formal && lockedEnd > 0 && cuts[0] > lockedEnd && <div className="pointer-events-none absolute inset-y-0 w-px bg-zinc-500/70"
             style={{ left: percent(lockedEnd) }} />}
-          {inks.map((color, i) => <div key={color} className="absolute inset-y-0"
-            style={{backgroundColor: color, left: percent(cuts[i]), width: percent(cuts[i + 1] - cuts[i])}} />)}
+          {inks.map((color, i) => {
+            const grads = [
+              'linear-gradient(90deg,#2563eb,#3b82f6)',
+              'linear-gradient(90deg,#059669,#10b981)',
+              'linear-gradient(90deg,#7c3aed,#6366f1)',
+            ];
+            return <div key={color} className="absolute inset-y-0"
+              style={{background: grads[i], left: percent(cuts[i]), width: percent(cuts[i + 1] - cuts[i])}} />;
+          })}
           {missing && <div className="absolute inset-y-0 right-0" style={{
             left: percent(Math.max(0, days.indexOf(last) + 1)),
             background: 'repeating-linear-gradient(120deg,#ffffffe6 0px 4px,#ffffff50 4px 7px)' }} />}

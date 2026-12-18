@@ -3,6 +3,7 @@ import {
   Activity, ArrowRight, CalendarDays, Cpu, Database,
   FlaskConical, HardDrive, Layers, RefreshCw, Search, Sparkles,
 } from 'lucide-react';
+import { BrandIcon } from '@/components/layout/BrandIcon';
 import type { NavSection } from '@/components/layout/Layout';
 import { DataInventoryPanel } from './DataInventoryPanel';
 import { ExternalFundamentalsCard } from './ExternalFundamentalsCard';
@@ -56,17 +57,31 @@ const FILES: Record<string, string> = {
 };
 
 const card = 'wb-panel';
-const subtle = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-accent disabled:opacity-40';
-const primaryBtn = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-40';
-const input = 'mt-1.5 block h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/30';
+const subtle = 'inline-flex items-center justify-center gap-1.5 rounded-[11px] border border-border/80 bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-all duration-150 hover:border-indigo-500/40 hover:bg-accent/60 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-40';
+const primaryBtn = 'fq-btn-primary';
+const input = 'mt-1.5 block h-9 w-full rounded-[10px] border border-border/85 bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground shadow-sm transition focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20';
 
 type StatTone = 'neutral' | 'success' | 'warning' | 'info' | 'accent';
 const TONE_TEXT: Record<StatTone, string> = {
   neutral: 'text-foreground',
   success: 'text-emerald-600 dark:text-emerald-400',
   warning: 'text-amber-600 dark:text-amber-400',
-  info: 'text-blue-600 dark:text-blue-400',
-  accent: 'text-violet-600 dark:text-violet-400',
+  info: 'text-sky-600 dark:text-sky-400',
+  accent: 'text-indigo-600 dark:text-indigo-400',
+};
+const TONE_BADGE: Record<StatTone, string> = {
+  neutral: 'bg-secondary text-foreground ring-1 ring-border/70',
+  success: 'bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400',
+  warning: 'bg-amber-500/12 text-amber-600 ring-1 ring-amber-500/20 dark:text-amber-400',
+  info: 'bg-sky-500/12 text-sky-600 ring-1 ring-sky-500/20 dark:text-sky-400',
+  accent: 'bg-indigo-500/12 text-indigo-600 ring-1 ring-indigo-500/20 dark:text-indigo-400',
+};
+const TONE_BAR: Record<StatTone, string> = {
+  neutral: 'from-slate-400/50 to-slate-300/10',
+  success: 'from-emerald-500 to-teal-400',
+  warning: 'from-amber-500 to-orange-400',
+  info: 'from-sky-500 to-indigo-400',
+  accent: 'from-indigo-500 to-violet-500',
 };
 
 function StatCard({
@@ -76,14 +91,15 @@ function StatCard({
   icon: typeof Activity; tone?: StatTone; hintTone?: StatTone;
 }) {
   return (
-    <div className="min-h-[88px] rounded-[20px] bg-muted px-4 py-3.5 sm:min-h-[96px]">
+    <div className="fq-stat-card min-h-[92px] sm:min-h-[100px]">
+      <span aria-hidden="true" className={'pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r ' + TONE_BAR[tone]} />
       <div className="flex items-start justify-between gap-2">
         <span className="truncate text-[11px] font-medium text-muted-foreground">{label}</span>
-        <span className={'grid h-6 w-6 shrink-0 place-items-center rounded-full bg-background/80 ' + TONE_TEXT[tone]}>
+        <span className={'grid h-7 w-7 shrink-0 place-items-center rounded-[9px] ' + TONE_BADGE[tone]}>
           <Icon className="h-3.5 w-3.5" />
         </span>
       </div>
-      <div className={'mt-2.5 text-xl font-semibold tracking-[-0.03em] tabular-nums sm:text-2xl ' + TONE_TEXT[tone]}>
+      <div className={'mt-2 text-xl font-bold tracking-[-0.03em] tabular-nums sm:text-2xl ' + TONE_TEXT[tone]}>
         {value}
       </div>
       <div className={'mt-1.5 truncate text-[11px] ' + (hintTone ? TONE_TEXT[hintTone] : 'text-muted-foreground')}>
@@ -97,8 +113,11 @@ function PageHeader({ title, description, actions }: { title: string; descriptio
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{title}</h2>
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-500 to-violet-500" />
+          <h2 className="text-xl font-bold tracking-[-0.02em] text-foreground">{title}</h2>
+        </div>
+        <p className="pl-3 text-xs text-muted-foreground">{description}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -540,11 +559,65 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
 
     {/* ==================== 1. 总览 ==================== */}
     {section === 'overview' && <>
-      <PageHeader
-        title="研究总览"
-        description={`全市场期货多因子研究状态与快捷入口（${config?.formal ? '正式研究模式' : '短期试点模式'}）`}
-        actions={profileChip}
-      />
+      <section className="fq-hero p-5 sm:p-6">
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="flex items-start gap-4">
+            <BrandIcon className="h-12 w-12 shrink-0 rounded-[14px] shadow-lg shadow-black/35 ring-1 ring-white/20 sm:h-14 sm:w-14" />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold tracking-[-0.02em] text-white sm:text-xl">
+                  FuturesQuant 全市场期货多因子研究台
+                </h2>
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-medium text-indigo-100 ring-1 ring-white/20">
+                  {config?.formal ? '正式研究模式' : '短期试点模式'}
+                </span>
+              </div>
+              <p className="max-w-2xl text-xs leading-relaxed text-slate-300">
+                双模型协同把 Tokens 花在刀刃上：强模型定方向、复盘纠偏与终审，快模型翻译模板，本地 0-Token 引擎执行硬统计门槛与掘金按持有期实盘回测。
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-200/90">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {config ? `${config.exchanges.length} 大交易所 · ${profile?.tradingDays.length.toLocaleString('zh-CN') ?? '—'} 交易日` : '加载快照中…'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+                  {profile?.supervisor?.ready ? `强模型就绪 · ${profile.supervisor.protocol === 'agent' ? 'Antigravity' : profile.supervisor.model}` : '强模型待配置'}
+                </span>
+                {config && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 font-mono ring-1 ring-white/15">
+                    {profileShortName(path)}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('mining')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[11px] bg-white px-4 text-xs font-semibold text-indigo-950 shadow-md shadow-black/25 transition hover:-translate-y-0.5 hover:bg-indigo-50"
+            >
+              <Sparkles size={14} className="text-indigo-600" />启动双模型挖掘
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('factors')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[11px] bg-white/12 px-3.5 text-xs font-medium text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
+            >
+              <Layers size={14} />进入因子库
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('data')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[11px] bg-white/10 px-3.5 text-xs font-medium text-slate-200 ring-1 ring-white/15 transition hover:bg-white/20 hover:text-white"
+            >
+              <HardDrive size={14} />数据与基本面
+            </button>
+          </div>
+        </div>
+      </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
@@ -552,7 +625,7 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
           value={profile ? profile.tradingDays.length.toLocaleString('zh-CN') : '—'}
           hint={profile?.tradingDays.length ? '截至 ' + profile.tradingDays[profile.tradingDays.length - 1] : '等待加载配置'}
           icon={CalendarDays}
-          tone="neutral"
+          tone="accent"
         />
         <StatCard
           label="因子库独立因子"
@@ -684,7 +757,7 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
           <div className="flex flex-wrap items-end gap-3">
             {config?.agent.provider === 'workbuddy' && (
               <label className="text-xs font-medium text-muted-foreground">研究模式
-                <select className={input} value={roles} disabled={Boolean(activeId)}
+                <select className={input + ' min-w-[16.5rem] whitespace-nowrap'} value={roles} disabled={Boolean(activeId)}
                   onChange={e => { setAgentMode(e.target.value as 'single' | 'semi_auto'); setResumeFrom(''); setError(''); }}>
                   <option value="semi_auto">双模型协同 · 强模型 + WorkBuddy</option>
                   {!config.formal && <option value="single">WorkBuddy 单模型</option>}
