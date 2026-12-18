@@ -65,6 +65,7 @@ class FuturesStartRequest(FuturesRequest):
     mode: Literal["prepare", "research", "simulation", "agent", "gm", "sync", "fundamentals", "akshare_fundamentals"]
     winnerRun: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
     direction: Optional[str] = Field(None, max_length=1500)
+    sectors: Optional[list[str]] = None
     start: Optional[str] = None
     end: Optional[str] = None
 
@@ -138,6 +139,8 @@ async def _run_futures_task(task_id: str, config_path: str, task_kind: str):
                 command.extend(["--agent-budget", json.dumps(task["config"]["agentBudget"])])
         if stage == "futures_agent" and task["config"].get("direction"):
             command.append("--direction=" + task["config"]["direction"])
+        if task["config"].get("sectors"):
+            command.extend(["--sectors", ",".join(task["config"]["sectors"])])
         if flag:
             command.append(flag)
         if task["config"].get("configSha256"):
@@ -368,6 +371,13 @@ def _dispatch(req: FuturesStartRequest, kind: Literal["mining", "backtest"]):
         raise HTTPException(status_code=422, detail="掘金日线配置请选择掘金回测")
     if req.mode not in ("prepare", "sync", "fundamentals", "akshare_fundamentals") and not all((config.train_end, config.validation_end, config.test_end)):
         raise HTTPException(status_code=422, detail="请在期货配置中设置训练、验证和测试的截止日")
+    resolved_sectors: list[str] = []
+    if req.sectors:
+        from quantaalpha.futures.formal import resolve_sector_selection
+        try:
+            resolved_sectors = list(resolve_sector_selection(req.sectors))
+        except ValueError as err:
+            raise HTTPException(422, str(err)) from None
     task_id = uuid.uuid4().hex
     stage = "futures_preparation" if req.mode == "prepare" else f"futures_{req.mode}"
     task = {
@@ -376,7 +386,8 @@ def _dispatch(req: FuturesStartRequest, kind: Literal["mining", "backtest"]):
             "configPath": path, "configSha256": config.digest(), "outputDir": str(config.output_dir),
             "dataVersion": config.data_version, "rulesVersion": config.rules_version, "mode": req.mode,
             "researchWindow": window,
-            "winnerRun": req.winnerRun, "direction": req.direction, "start": req.start, "end": req.end,
+            "winnerRun": req.winnerRun, "direction": req.direction, "sectors": resolved_sectors or None,
+            "start": req.start, "end": req.end,
             "agentMode": req.agentMode or config.agent.mode, "resumeFrom": req.resumeFrom,
             "agentBudget": req.agentBudget.model_dump() if req.agentBudget else None,
             "agentPlan": {

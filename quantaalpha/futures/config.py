@@ -146,9 +146,13 @@ class FuturesConfig:
     gm: GMSettings = field(default_factory=GMSettings)
     formal: FormalPlan | None = None
     label_vol_standardized: bool = False
+    sectors: tuple[str, ...] = ()
 
     def resolved(self) -> dict:
-        return {"asset_class": "futures", **json.loads(json.dumps(asdict(self), default=str))}
+        payload = {"asset_class": "futures", **json.loads(json.dumps(asdict(self), default=str))}
+        if not self.sectors:
+            payload.pop("sectors", None)
+        return payload
 
     def digest(self) -> str:
         contents = json.dumps(self.resolved(), sort_keys=True).encode()
@@ -320,7 +324,7 @@ def load_futures_config(path: str | Path, document: dict | None = None) -> Futur
         raw.get("data"), "data", {"version", "rules_version", "openings", "fundamentals", "cash_settlements", *TABLE_NAMES},
     )
     market = _mapping(raw.get("market"), "market", {
-        "exchanges", "frequency", "start_date", "end_date", "decision_time", "execution_session",
+        "exchanges", "sectors", "frequency", "start_date", "end_date", "decision_time", "execution_session",
     })
     universe = _mapping(raw.get("universe", {}), "universe", set(asdict(UniversePolicy())))
     research = _mapping(raw.get("research", {}), "research", {
@@ -335,6 +339,14 @@ def load_futures_config(path: str | Path, document: dict | None = None) -> Futur
             or any(exchange not in EXCHANGES for exchange in exchanges)
             or len(set(exchanges)) != len(exchanges)):
         raise ValueError(f"market.exchanges: choose unique exchanges from {', '.join(EXCHANGES)}")
+    raw_sectors = market.get("sectors")
+    if raw_sectors is not None:
+        from .formal import resolve_sector_selection
+        if not isinstance(raw_sectors, (list, str)):
+            raise ValueError("market.sectors: expected a list of sector names or 'commodity'")
+        sectors = resolve_sector_selection(raw_sectors)
+    else:
+        sectors = ()
     start_date = _date(market.get("start_date"), "market.start_date")
     end_date = _date(market.get("end_date"), "market.end_date")
     if start_date and end_date and start_date > end_date:
@@ -398,6 +410,7 @@ def load_futures_config(path: str | Path, document: dict | None = None) -> Futur
     return FuturesConfig(
         gm=GMSettings(**{k: _number(v, f"gm.{k}", 0, 0.1) for k, v in gm.items()}),
         exchanges=tuple(exchanges),
+        sectors=sectors,
         frequency="day",
         start_date=start_date,
         end_date=end_date,

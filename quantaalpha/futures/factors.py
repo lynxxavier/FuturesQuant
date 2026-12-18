@@ -9,8 +9,9 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from quantaalpha.factors.panel_ops import cross_section_rank, instrument_lag
+from quantaalpha.factors.panel_ops import cross_section_demean, cross_section_rank, cross_section_zscore, instrument_lag
 from quantaalpha.futures.config import FuturesConfig
+from quantaalpha.futures.sectors import FINANCIAL_SECTORS, PRODUCT_TO_SECTOR
 from quantaalpha.futures.universe import UniverseResult
 
 
@@ -40,6 +41,12 @@ FIELD_UNITS = {
     "days_to_expiry": "calendar days until target contract last trade date",
     "basis_momentum": "20-day change in annualized term structure",
     "chain_margin": "industrial chain virtual margin ratio",
+    "is_ferrous": "sector indicator: 1 for ferrous metals (黑色系), else 0",
+    "is_energy_chem": "sector indicator: 1 for energy & chemicals (能源化工), else 0",
+    "is_agri": "sector indicator: 1 for agriculture (农产品), else 0",
+    "is_nonferrous": "sector indicator: 1 for nonferrous metals (有色金属), else 0",
+    "is_precious": "sector indicator: 1 for precious metals (贵金属), else 0",
+    "is_financial": "sector indicator: 1 for financial futures (股指/国债), else 0",
 }
 
 _BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
@@ -48,7 +55,10 @@ _ROLLING = (
     "TS_SKEW", "TS_KURT", "TS_ZSCORE", "TS_ARGMAX", "TS_ARGMIN", "TS_PCTCHANGE", "EMA", "WMA", "DECAYLINEAR",
 )
 _UNARY = ("ABS", "SIGN", "SQRT", "EXP", "FLOOR")
-OPERATORS = (*_ROLLING, *_UNARY, "DELAY", "DELTA", "RANK", "GROUP_RANK", "LOG", "TS_CORR", "TS_COVARIANCE")
+OPERATORS = (
+    *_ROLLING, *_UNARY, "DELAY", "DELTA", "RANK", "GROUP_RANK", "GROUP_ZSCORE", "GROUP_DEMEAN",
+    "LOG", "TS_CORR", "TS_COVARIANCE",
+)
 
 
 @dataclass
@@ -91,7 +101,10 @@ def _base_panel(result, config, grain):
     rows["leg_a"] = rows["near_contract" if spread else "target_contract"]
     rows["leg_b"] = rows["far_contract"] if spread else None
     rows["eligible"] = rows["eligible"] if grain == "contract" else rows["leg_a"].notna()
-    rows["group"] = rows["product_id"].map(config.portfolio.product_groups).fillna(rows["exchange"])
+    product_code = rows["product_id"].str.split(".").str[-1].str.upper()
+    default_sector = product_code.map(PRODUCT_TO_SECTOR).fillna(rows["exchange"])
+    rows["group"] = rows["product_id"].map(config.portfolio.product_groups).fillna(default_sector)
+    rows["sector"] = product_code.map(PRODUCT_TO_SECTOR).fillna("其他")
     rows["instrument"] = rows["contract_id"] if grain == "contract" else rows["product_id"]
     if spread:
         rows["instrument"] += "|" + rows["leg_a"] + "|" + rows["leg_b"]
@@ -101,6 +114,12 @@ def _base_panel(result, config, grain):
     leg = near if spread else _quotes(book, rows, "leg_a")
     fields = leg[["settlement", "open", "high", "low", "close", "open_interest", "oi_change", "volume", "turnover"]].copy()
     fields["return"] = rows["continuous_return"]
+    fields["is_ferrous"] = (rows["sector"] == "黑色系").astype(float)
+    fields["is_energy_chem"] = (rows["sector"] == "能源化工").astype(float)
+    fields["is_agri"] = (rows["sector"] == "农产品").astype(float)
+    fields["is_nonferrous"] = (rows["sector"] == "有色金属").astype(float)
+    fields["is_precious"] = (rows["sector"] == "贵金属").astype(float)
+    fields["is_financial"] = rows["sector"].isin(FINANCIAL_SECTORS).astype(float)
     if spread:
         opts = config.portfolio
         a, b = leg["multiplier"] * opts.near_lots, far["multiplier"] * opts.far_lots
@@ -386,12 +405,16 @@ class _Evaluator:
             if name == "TS_PCTCHANGE":
                 valid &= instrument_lag(series, n).notna()
             return getattr(function_lib, name)(series, n).where(valid)
-        if name in ("RANK", "GROUP_RANK", *_UNARY, "LOG") and len(args) == 1:
+        if name in ("RANK", "GROUP_RANK", "GROUP_ZSCORE", "GROUP_DEMEAN", *_UNARY, "LOG") and len(args) == 1:
             series = self._series(self._eval(args[0])).replace([np.inf, -np.inf], np.nan)
             if name in _UNARY:
                 return getattr(function_lib, name)(series)
             if name == "LOG":
                 return np.log(series.where(series.gt(0)))
+            if name == "GROUP_ZSCORE":
+                return cross_section_zscore(series.where(self.eligible), ["datetime", self.groups], max(2, self.min_cross_section))
+            if name == "GROUP_DEMEAN":
+                return cross_section_demean(series.where(self.eligible), ["datetime", self.groups], max(2, self.min_cross_section))
             by = ["datetime", self.groups] if name == "GROUP_RANK" else "datetime"
             return cross_section_rank(series.where(self.eligible), by, self.min_cross_section)
         raise ValueError(f"unsupported factor function or argument count: {name}")

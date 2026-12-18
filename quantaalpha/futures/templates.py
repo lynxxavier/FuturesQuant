@@ -51,9 +51,13 @@ CLASSIC_FACTOR_FAMILIES: list[dict[str, Any]] = [
     },
     {
         "family": "conditional_and_sector",
-        "title": "条件化与分板块交互 (Conditioning & Sector Rank)",
-        "fields": ["GROUP_RANK", "RANK", "$term_structure", "$chain_margin", "$oi_change"],
-        "idea": "对经典因子加条件（如低波动时增强、板块内排序 GROUP_RANK），避免跨板块量纲干扰。",
+        "title": "行业中性化与分板块条件交互 (Sector Neutral & Conditioning)",
+        "fields": [
+            "GROUP_ZSCORE", "GROUP_DEMEAN", "GROUP_RANK", "RANK",
+            "$spot_basis_rate", "$inventory_rank_3y", "$term_structure", "$chain_margin", "$oi_change",
+            "$is_ferrous", "$is_energy_chem", "$is_agri", "$is_nonferrous",
+        ],
+        "idea": "优先使用行业内标准化 GROUP_ZSCORE / GROUP_DEMEAN / GROUP_RANK（按真实行业板块分组）去除板块间量纲与 Beta 污染；或用行业哑变量（如 $is_ferrous / $is_agri）做分行业条件化交互。",
     },
 ]
 

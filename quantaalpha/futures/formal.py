@@ -46,7 +46,12 @@ def snapshot_check(config, data, until):
     wanted = dates.loc[dates.trade_date.between(config.formal.warmup_start, until) & dates.is_open]
     bars = data.bars.loc[data.bars.status.eq("trading"), ["exchange", "trade_date"]].drop_duplicates()
     first = data.contracts.groupby("exchange").listed_on.min().to_dict()
-    for exchange in config.exchanges:
+    target_exchanges = (
+        tuple(ex for ex in config.exchanges if ex in first)
+        if getattr(config, "sectors", ())
+        else config.exchanges
+    )
+    for exchange in target_exchanges:
         dates = set(bars.loc[bars.exchange.eq(exchange), "trade_date"])
         if not dates:
             raise ValueError(f"快照未覆盖交易所 {exchange}")
@@ -189,20 +194,21 @@ def legacy_ranges(config):
             continue
 
 
-SECTORS = {
-    "黑色系": "RB HC SS WR I J JM SF SM ZC FG SA",
-    "有色金属": "CU AL ZN PB NI SN BC AO AD SI LC PS",
-    "贵金属": "AU AG PT PD",
-    "能源化工": "SC FU BU RU NR LU SP BR EC L V PP EB EG PG BZ FB BB TA MA PF PX SH PR UR PL OP",
-    "农产品": "A B C CS M Y P JD LH RR LG CF SR OI RM RS AP CJ PK WH PM RI JR LR CY RO ER WS WT",
-    "股指期货": "IF IH IC IM",
-    "国债期货": "T TF TS TL",
-}
+from .sectors import (  # noqa: F401
+    COMMODITY_SECTORS,
+    FINANCIAL_SECTORS,
+    PRODUCT_TO_SECTOR,
+    SECTOR_ALIAS_GROUPS,
+    SECTOR_PROFILES,
+    SECTORS,
+    resolve_sector_selection,
+    sector_product_set,
+)
 
 
 def sector_metrics(scores):
     from .supervision import _ic
-    groups = {p: group for group, symbols in SECTORS.items() for p in symbols.split()}
+    groups = PRODUCT_TO_SECTOR
     product = scores.index.get_level_values("instrument").str.split(".").str[-1].str.upper()
     labels = product.map(lambda p: groups.get(p, "其他"))
     result = {}

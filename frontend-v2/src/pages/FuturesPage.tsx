@@ -284,6 +284,7 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
   const [budget, setBudget] = useState<AgentBudget>();
   const [resumeFrom, setResumeFrom] = useState('');
   const [direction, setDirection] = useState('');
+  const [sectorScope, setSectorScope] = useState<string>('commodity');
   const [start, setStart] = useState('2017-01-01');
   const [end, setEnd] = useState(() => todayIso());
 
@@ -484,6 +485,7 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
         : targetMode === 'gm' ? { winnerRun: winner || undefined }
         : targetMode === 'agent' ? {
           direction: supervised && resumeFrom ? undefined : direction.trim() || undefined,
+          sectors: sectorScope === 'all' ? undefined : [sectorScope],
           agentMode: roles, resumeFrom: supervised && resumeFrom ? resumeFrom : undefined,
           agentBudget: supervised ? limits : undefined,
         } : {}),
@@ -764,6 +766,21 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
                 </select>
               </label>
             )}
+            <label className="text-xs font-medium text-muted-foreground">行业品种池
+              <select
+                className={input + ' min-w-[15rem] whitespace-nowrap'}
+                value={sectorScope}
+                disabled={Boolean(activeId) || Boolean(supervised && resumeFrom)}
+                onChange={e => setSectorScope(e.target.value)}
+              >
+                <option value="commodity">全商品池（剔除股指/国债 · 推荐）</option>
+                <option value="能源化工">能源化工（~25 活跃品种 · 截面宽）</option>
+                <option value="农产品">农产品（~19 活跃品种 · 季节性/压榨）</option>
+                <option value="有色金属">有色金属（~12 活跃品种）</option>
+                <option value="黑色系">黑色系（~10 活跃品种 · 基本面最齐）</option>
+                <option value="all">全市场含金融（6 交易所）</option>
+              </select>
+            </label>
             {supervised && paused.length > 0 && (
               <label className="text-xs font-medium text-muted-foreground">研究进度
                 <select className={input} value={resumeFrom} disabled={Boolean(activeId)} onChange={e => setResumeFrom(e.target.value)}>
@@ -786,6 +803,32 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
               <Sparkles size={14} />{supervised && resumeFrom ? '续跑挖掘' : '启动挖掘'}
             </button>
           </div>
+          {!(supervised && resumeFrom) && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+              <span className="font-medium text-muted-foreground">行业快捷立项：</span>
+              {([
+                ['全商品 · 行业中性基差与去库', 'commodity', '在全商品池中使用 GROUP_ZSCORE / GROUP_DEMEAN 做行业内标准化，挖掘现货基差率、3年库存分位与期限结构的跨板块纯 Alpha'],
+                ['黑色系 · 钢厂利润与去库共振', '黑色系', '聚焦黑色系产业链，结合 $chain_margin（钢厂利润）、现货基差率 $spot_basis_rate 与库存分位 $inventory_rank_3y 挖掘供需错配与贴水修复因子'],
+                ['能源化工 · 成本传导与期限结构', '能源化工', '聚焦能源化工板块，结合原油/化工加工费传导、$curve_slope、$spot_basis_chg20 与全合约持仓变化挖掘板块内相对强弱因子'],
+                ['农产品 · 基差压榨与季节性库存', '农产品', '聚焦农产品板块，结合大豆压榨利润 $chain_margin、库存同比 $inventory_yoy 与期现基差率挖掘季节性去库与基差收敛因子'],
+                ['有色金属 · 低库存紧缺与复权动量', '有色金属', '聚焦有色金属板块，结合库存历史分位 $inventory_rank_3y、展期贴水与复权价格 $adj_close 挖掘显性低库存逼仓与动量共振因子'],
+              ] as const).map(([label, scope, prompt]) => (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={Boolean(activeId)}
+                  onClick={() => { setSectorScope(scope); setDirection(prompt); }}
+                  className={'rounded-full border px-2.5 py-0.5 font-medium transition-all ' + (
+                    sectorScope === scope && direction === prompt
+                      ? 'border-primary/50 bg-primary/10 text-primary'
+                      : 'border-border/80 bg-background/70 text-muted-foreground hover:border-primary/35 hover:text-foreground'
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           {config && config.agent.provider !== 'fixed' && (
             <p className="text-xs text-muted-foreground">
               执行模型：{config.agent.provider} · {config.agent.model}

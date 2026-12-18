@@ -347,7 +347,7 @@ def test_audit_fix_filter_classic_families_by_available_fields():
     assert "warehouse_receipt" not in names_no_fund
     assert {"carry_and_curve", "industrial_chain_margin", "roll_adjusted_momentum_skew", "member_positioning_and_oi"}.issubset(names_no_fund)
     # Ensure no unavailable field ($receipt, $top20_net_oi, $top20_oi_conc) leaks into any family's fields list
-    avail_set = set(base_fields) | {"GROUP_RANK", "RANK"}
+    avail_set = set(base_fields) | {"GROUP_RANK", "GROUP_ZSCORE", "GROUP_DEMEAN", "RANK"}
     for fam in filtered_no_fund:
         assert set(fam["fields"]).issubset(avail_set)
         assert "$top20_net_oi" not in fam["fields"]

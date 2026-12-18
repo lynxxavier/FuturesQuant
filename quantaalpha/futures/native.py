@@ -81,6 +81,18 @@ class DevelopmentSession:
             panel = build_factors(self.universe, minimal_cfg, fundamentals=self.prepared[0][0])
             sealed = panel.between(self.config.start_date, self.config.validation_end)
             self.context["fields"] = dict(sealed.field_units)
+            from .formal import PRODUCT_TO_SECTOR, SECTOR_PROFILES
+            instruments = sealed.samples["product_id"].dropna().unique().tolist() if "product_id" in sealed.samples else []
+            by_sec: dict[str, int] = {}
+            for pid in instruments:
+                code = str(pid).split(".")[-1].upper()
+                sec = PRODUCT_TO_SECTOR.get(code, "其他")
+                by_sec[sec] = by_sec.get(sec, 0) + 1
+            self.context["sector_universe"] = {
+                "configured_sectors": list(self.config.sectors) if getattr(self.config, "sectors", ()) else ["全市场"],
+                "active_products_by_sector": dict(sorted(by_sec.items(), key=lambda kv: (-kv[1], kv[0]))),
+                "sector_profiles": {sec: SECTOR_PROFILES[sec] for sec in by_sec if sec in SECTOR_PROFILES},
+            }
             return sealed.fields
         except Exception:
             if self.config.formal:

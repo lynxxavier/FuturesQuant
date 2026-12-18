@@ -300,6 +300,16 @@ def load_market_data(config: FuturesConfig) -> MarketData:
     )
     _check(~bars["contract_id"].isin(contracts["contract_id"]), bars, "bars", "contract missing from contract master")
     bars["product"] = bars["contract_id"].map(identities.set_index("contract_id")["product"])
+    if getattr(config, "sectors", ()):
+        from quantaalpha.futures.formal import sector_product_set
+        allowed_products = sector_product_set(config.sectors)
+        if allowed_products is not None:
+            contracts = contracts.loc[contracts["product"].str.upper().isin(allowed_products)].reset_index(drop=True)
+            bars = bars.loc[bars["contract_id"].isin(contracts["contract_id"])].reset_index(drop=True)
+            if contracts.empty or bars.empty:
+                raise ValueError(f"data: no rows for the configured sectors ({', '.join(config.sectors)})")
+            tables["contracts"] = contracts
+            tables["bars"] = bars
     existing_scopes = set(zip(sessions["exchange"], sessions["product"]))
     calendar_products = set(zip(contracts["exchange"], contracts["product"]))
     missing_scopes = {scope for scope in calendar_products if scope not in existing_scopes and (scope[0], "*") not in existing_scopes}

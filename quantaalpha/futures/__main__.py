@@ -21,6 +21,7 @@ def main(argv=None) -> int:
     parser.add_argument("--agent-mode", choices=("single", "semi_auto"), help="Override research roles")
     parser.add_argument("--resume-from", help="Resume a paused semi-automatic run in a fresh directory")
     parser.add_argument("--direction", help="Research question for the QuantaAlpha loop")
+    parser.add_argument("--sectors", help="Optional comma-separated sector filter (e.g. commodity, 黑色系, 能源化工)")
     parser.add_argument("--gm-sync", action="store_true", help="Download dated GM contracts and create a profile")
     parser.add_argument("--gm-fundamentals", action="store_true", help="Backfill GM warehouse receipts and member rankings into snapshot")
     parser.add_argument("--akshare-fundamentals", action="store_true", help="Sync AkShare 99qh full-history inventory and 100ppi spot/basis into snapshot")
@@ -81,6 +82,10 @@ def main(argv=None) -> int:
                                   gm=args.gm_backtest or args.pipeline)
         if args.expected_config_sha256 and config.digest() != args.expected_config_sha256:
             raise ValueError("The futures configuration changed after dispatch")
+        if args.sectors:
+            from dataclasses import replace
+            from .formal import resolve_sector_selection
+            config = replace(config, sectors=resolve_sector_selection(args.sectors))
         if args.agent_mode:
             from dataclasses import replace
             config = replace(config, agent=replace(config.agent, mode=args.agent_mode))

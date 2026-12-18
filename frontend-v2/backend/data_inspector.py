@@ -37,6 +37,9 @@ FIELD_CATEGORIES = [
     ("chain_margin", "跨品种产业链盘面利润", (
         "chain_margin",
     )),
+    ("sector_indicators", "行业板块哑变量（分行业条件化交互）", (
+        "is_ferrous", "is_energy_chem", "is_agri", "is_nonferrous", "is_precious", "is_financial",
+    )),
     ("price_volume", "主力原始量价", (
         "open", "high", "low", "close", "settlement", "volume", "open_interest", "oi_change", "turnover",
     )),
@@ -61,6 +64,12 @@ FIELD_DESC_ZH = {
     "near_settlement": "近月合约结算价",
     "far_settlement": "远月合约结算价",
     "chain_margin": "产业链盘面利润（钢厂/压榨/PTA/MTO）",
+    "is_ferrous": "行业哑变量：黑色系=1，其余=0（用于分行业条件化）",
+    "is_energy_chem": "行业哑变量：能源化工=1，其余=0",
+    "is_agri": "行业哑变量：农产品=1，其余=0",
+    "is_nonferrous": "行业哑变量：有色金属=1，其余=0",
+    "is_precious": "行业哑变量：贵金属=1，其余=0",
+    "is_financial": "行业哑变量：股指/国债金融期货=1，其余=0",
     "open": "主力原始开盘价",
     "high": "主力原始最高价",
     "low": "主力原始最低价",

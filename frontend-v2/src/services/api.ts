@@ -405,7 +405,7 @@ export function saveSupervisor(baseUrl: string, model: string, key: string, prot
 
 export function startFutures(configPath: string, mode: FuturesMode,
   options: { researchWindow?: ResearchWindow; profileSha256?: string; start?: string; end?: string; winnerRun?: string; direction?: string;
-    agentMode?: 'single' | 'semi_auto'; resumeFrom?: string; agentBudget?: AgentBudget } = {}) {
+    sectors?: string[]; agentMode?: 'single' | 'semi_auto'; resumeFrom?: string; agentBudget?: AgentBudget } = {}) {
   return request<{ taskId: string; task: FuturesTask }>('/api/v1/futures/start', {
     method: 'POST', body: JSON.stringify({ configPath, mode, ...options }),
   });

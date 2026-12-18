@@ -34,6 +34,15 @@ def freeze_winner(config, run_id):
     source = read_manifest(config.output_dir, run_id)
     if source.get("status") != "completed" or source.get("task_kind") != "mining":
         raise ValueError("Choose a completed development run")
+    cfg_file = config.output_dir / run_id / "config.json"
+    if not config.sectors and cfg_file.is_file():
+        try:
+            saved_sectors = json.loads(cfg_file.read_text(encoding="utf-8")).get("sectors")
+            if saved_sectors:
+                from .formal import resolve_sector_selection
+                config = replace(config, sectors=resolve_sector_selection(saved_sectors))
+        except (OSError, ValueError):
+            pass
     path = artifact_path(config.output_dir, run_id, source, "agent_report")
     report = json.loads(path.read_text(encoding="utf-8"))
     if not report.get("development_only") or source.get("selection_profile") != selection_profile(config):
@@ -354,12 +363,20 @@ def sync_run_validation_to_gm(
 
     run_dir = run_directory(config.output_dir, run_id)
     manifest = read_manifest(config.output_dir, run_id)
+    cfg_file = run_dir / "config.json"
+    if not config.sectors and cfg_file.is_file():
+        try:
+            saved_sectors = json.loads(cfg_file.read_text(encoding="utf-8")).get("sectors")
+            if saved_sectors:
+                from .formal import resolve_sector_selection
+                config = replace(config, sectors=resolve_sector_selection(saved_sectors))
+        except (OSError, ValueError):
+            pass
     data = preloaded_data if preloaded_data is not None else load_market_data(config)
     if not is_gm_backtest_eligible(config, data):
         raise ValueError("当前快照不是掘金日线快照，无法同步到掘金量化")
 
     cand_file = run_dir / "contract_candidates.parquet"
-    cfg_file = run_dir / "config.json"
     rw = manifest.get("research_window") or {}
     if rw.get("validation_end"):
         from datetime import date as _date
