@@ -841,8 +841,10 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
           )}
         </div>
 
-        {supervised && profile && limits && <ResearchSetup profile={profile} budget={limits} onBudget={setBudget}
-          locked={Boolean(activeId) || busy} onSave={supervisor => { setProfile({ ...profile, supervisor }); setError(''); }} />}
+        {supervised && profile && limits && <ResearchSetup profile={profile} configPath={path} budget={limits} onBudget={setBudget}
+          locked={Boolean(activeId) || busy}
+          onSave={supervisor => { setProfile({ ...profile, supervisor }); setError(''); }}
+          onWorkerSaved={() => { loadAgain(value => value + 1); refresh(value => value + 1); }} />}
 
         {task && task.stage === 'futures_agent' && taskBanner}
         {task && task.stage === 'futures_agent' && task.status === 'completed' && (

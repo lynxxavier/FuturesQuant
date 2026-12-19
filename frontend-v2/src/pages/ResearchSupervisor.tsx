@@ -1,7 +1,13 @@
-import { useState } from 'react';
-import { CheckCircle2, SlidersHorizontal } from 'lucide-react';
-import { saveSupervisor } from '@/services/api';
-import type { AgentBudget, FuturesProfile, ResearchState, SupervisorSettings } from '@/services/api';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, RefreshCw, SlidersHorizontal, Zap } from 'lucide-react';
+import { fetchWorkerModels, saveSupervisor, saveWorkerModel } from '@/services/api';
+import type {
+  AgentBudget,
+  FuturesProfile,
+  ResearchState,
+  SupervisorSettings,
+  WorkerModelsPayload,
+} from '@/services/api';
 
 const input = 'mt-1 block h-9 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/30';
 const muted = 'text-xs text-muted-foreground';
@@ -72,12 +78,176 @@ function EndpointForm({ saved, onSave }: { saved?: SupervisorSettings; onSave: (
   </div>;
 }
 
+function WorkerModelForm({
+  configPath,
+  currentModel,
+  onSaved,
+}: {
+  configPath: string;
+  currentModel: string;
+  onSaved: () => void;
+}) {
+  const [info, setInfo] = useState<WorkerModelsPayload>();
+  const [selected, setSelected] = useState(currentModel);
+  const [syncProxy, setSyncProxy] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+
+  const loadModels = () => {
+    setLoading(true);
+    setError('');
+    void fetchWorkerModels(configPath)
+      .then(res => {
+        if (res.data) {
+          setInfo(res.data);
+          setSelected(prev => prev || res.data!.currentModel || currentModel);
+        }
+      })
+      .catch(err => setError(err instanceof Error ? err.message : '加载 WorkBuddy 模型列表失败'))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    setSelected(currentModel);
+    loadModels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [configPath, currentModel]);
+
+  const models = info?.models || [];
+  const hasSelectedInList = !selected || models.some(m => m.id === selected);
+  const proxyKey = info?.proxyKey;
+  const activeModel = info?.currentModel || currentModel;
+  const proxyAllowed = proxyKey?.allowed_models || [];
+  const dirty = selected !== activeModel || (syncProxy && proxyKey?.connected && (!proxyAllowed.length || !proxyAllowed.includes(selected)));
+
+  async function handleApply() {
+    if (!selected.trim()) return;
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const res = await saveWorkerModel(configPath, selected.trim(), syncProxy);
+      const d = res.data;
+      if (d) {
+        setInfo(prev => prev ? {
+          ...prev,
+          currentModel: d.model,
+          proxyKey: d.proxyKey,
+          inSync: d.proxySynced || (d.proxyKey.connected && (!d.proxyKey.allowed_models.length || d.proxyKey.allowed_models.includes(d.model))),
+        } : prev);
+        if (d.proxySynced) {
+          setNotice(`已将弱模型切换为 ${d.model}，并同步更新 WorkBuddy 反代密钥「${d.proxyKey.key_name || d.proxyKey.key_prefix}」允许模型`);
+        } else if (d.proxyWarning) {
+          setNotice(`配置已切换为 ${d.model}（反代未同步：${d.proxyWarning}）`);
+        } else {
+          setNotice(`配置已切换为 ${d.model}`);
+        }
+        onSaved();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '保存弱模型失败');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2.5 border-t border-border/70 pt-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <Zap size={14} className="text-sky-500" />弱模型（WorkBuddy）
+          </span>
+          <span className="rounded-md bg-sky-500/10 px-2 py-0.5 font-mono text-xs font-medium text-sky-700 dark:text-sky-300">
+            {activeModel || '未设置'}
+          </span>
+          {proxyKey?.connected ? (
+            <span className={'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ' + (
+              info?.inSync
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+            )}>
+              <CheckCircle2 size={12} />
+              {info?.inSync
+                ? `反代已同步 · ${proxyKey.key_name || proxyKey.key_prefix}`
+                : `反代密钥「${proxyKey.key_name || proxyKey.key_prefix}」待同步`}
+            </span>
+          ) : (
+            <span className="text-[11px] text-muted-foreground">
+              {proxyKey?.reason || '等待连接 WorkBuddy 反代'}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={loadModels}
+          disabled={loading}
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
+        >
+          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />刷新反代模型（{models.length}）
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2.5">
+        <label className="min-w-[16rem] flex-1 text-xs font-medium text-muted-foreground">
+          选择 WorkBuddy 执行模型
+          <select
+            className={input}
+            value={selected}
+            onChange={e => { setSelected(e.target.value); setNotice(''); }}
+          >
+            {!hasSelectedInList && selected && (
+              <option value={selected}>{selected}（当前配置）</option>
+            )}
+            {models.map(m => (
+              <option key={m.id} value={m.id}>
+                {m.name}{m.credits ? ` [${m.credits}]` : ''} · {m.id}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 text-xs text-foreground">
+          <input
+            type="checkbox"
+            checked={syncProxy}
+            onChange={e => setSyncProxy(e.target.checked)}
+            className="h-3.5 w-3.5 rounded accent-indigo-600"
+          />
+          同步至反代白名单
+        </label>
+
+        <button
+          type="button"
+          onClick={handleApply}
+          disabled={saving || !selected.trim() || (!dirty && !!info?.inSync)}
+          className="fq-btn-primary rounded-lg px-3.5 text-xs font-medium disabled:opacity-45"
+        >
+          {saving ? '同步中…' : (syncProxy ? '应用并同步反代' : '仅更新配置')}
+        </button>
+      </div>
+
+      {proxyKey?.connected && (
+        <p className={muted}>
+          反代绑定密钥：<span className="font-medium text-foreground">{proxyKey.key_name || '未命名'}</span>
+          <code className="mx-1 rounded bg-muted px-1 py-0.5 text-[11px]">{proxyKey.key_prefix}…</code>
+          当前反代允许模型：<code className="rounded bg-muted px-1 py-0.5 text-[11px]">{proxyAllowed.length ? proxyAllowed.join(', ') : '不限（全部模型）'}</code>
+        </p>
+      )}
+      {notice && <p role="status" className="text-xs font-medium text-emerald-600 dark:text-emerald-400">{notice}</p>}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
 type SetupProps = {
-  profile: FuturesProfile; budget: AgentBudget; onBudget: (budget: AgentBudget) => void;
-  onSave: (value: SupervisorSettings) => void; locked: boolean;
+  profile: FuturesProfile; configPath: string; budget: AgentBudget; onBudget: (budget: AgentBudget) => void;
+  onSave: (value: SupervisorSettings) => void; onWorkerSaved: () => void; locked: boolean;
 };
 
-export function ResearchSetup({ profile, budget, onBudget, onSave, locked }: SetupProps) {
+export function ResearchSetup({ profile, configPath, budget, onBudget, onSave, onWorkerSaved, locked }: SetupProps) {
   const agent = profile.config.agent;
   const limits: [keyof AgentBudget, string][] = [
     ['supervisor_max_calls', '强模型调用次数'], ['supervisor_max_tokens', '强模型 Token'],
@@ -85,6 +255,9 @@ export function ResearchSetup({ profile, budget, onBudget, onSave, locked }: Set
   ];
   return <fieldset disabled={locked} className="wb-subcard mt-3 min-w-0 space-y-4 p-4 text-sm">
     <EndpointForm saved={profile.supervisor} onSave={onSave} />
+    {agent.provider === 'workbuddy' && (
+      <WorkerModelForm configPath={configPath} currentModel={agent.model || ''} onSaved={onWorkerSaved} />
+    )}
     <div className="grid gap-3 border-t border-border/70 pt-3.5 md:grid-cols-3">
       <div className="rounded-[12px] border border-indigo-500/20 bg-indigo-500/[0.04] p-3">
         <div className="flex items-center gap-2">

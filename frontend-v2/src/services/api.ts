@@ -403,6 +403,54 @@ export function saveSupervisor(baseUrl: string, model: string, key: string, prot
   });
 }
 
+export interface WorkBuddyModelItem {
+  id: string;
+  raw_id: string;
+  name: string;
+  credits?: string;
+  context_length?: number | null;
+  description?: string;
+  realm?: string;
+}
+
+export interface WorkBuddyProxyKeyState {
+  connected: boolean;
+  key_id?: number;
+  key_name?: string;
+  key_prefix?: string;
+  enabled?: boolean;
+  allowed_models: string[];
+  realm?: string;
+  reason?: string;
+}
+
+export interface WorkerModelsPayload {
+  provider: string;
+  currentModel: string;
+  models: WorkBuddyModelItem[];
+  proxyKey: WorkBuddyProxyKeyState;
+  inSync: boolean;
+}
+
+export interface WorkerModelSaveResult {
+  model: string;
+  configSha256: string;
+  proxySynced: boolean;
+  proxyWarning?: string | null;
+  proxyKey: WorkBuddyProxyKeyState;
+}
+
+export function fetchWorkerModels(configPath: string) {
+  return request<WorkerModelsPayload>('/api/v1/futures/worker/models?' + futuresQuery(configPath));
+}
+
+export function saveWorkerModel(configPath: string, model: string, syncProxy = true) {
+  return request<WorkerModelSaveResult>('/api/v1/futures/worker/model', {
+    method: 'PUT',
+    body: JSON.stringify({ configPath, model, syncProxy }),
+  });
+}
+
 export function startFutures(configPath: string, mode: FuturesMode,
   options: { researchWindow?: ResearchWindow; profileSha256?: string; start?: string; end?: string; winnerRun?: string; direction?: string;
     sectors?: string[]; agentMode?: 'single' | 'semi_auto'; resumeFrom?: string; agentBudget?: AgentBudget } = {}) {

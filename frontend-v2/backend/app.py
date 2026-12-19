@@ -273,6 +273,85 @@ async def set_supervisor(request: Request):
         raise HTTPException(422, str(exc)) from None
 
 
+@app.get("/api/v1/futures/worker/models", response_model=ApiResponse)
+def get_worker_models(configPath: str = "configs/futures.formal.yaml"):
+    from quantaalpha.llm.workbuddy import get_proxy_key_state, list_available_models, normalize_model_id
+
+    config = _futures_profile(configPath)
+    current = (config.agent.model or "").strip()
+    models = list_available_models()
+    proxy_key = get_proxy_key_state()
+    allowed = proxy_key.get("allowed_models") or []
+    try:
+        norm_current = normalize_model_id(current) if current else ""
+    except ValueError:
+        norm_current = current
+    in_sync = bool(
+        proxy_key.get("connected")
+        and norm_current
+        and (not allowed or norm_current in allowed)
+    )
+    return ApiResponse(success=True, data={
+        "provider": config.agent.provider,
+        "currentModel": norm_current or current,
+        "models": models,
+        "proxyKey": proxy_key,
+        "inSync": in_sync,
+    })
+
+
+@app.put("/api/v1/futures/worker/model", response_model=ApiResponse)
+async def set_worker_model(request: Request):
+    import yaml
+    from quantaalpha.futures.config import load_futures_config, read_config
+    from quantaalpha.llm.workbuddy import get_proxy_key_state, normalize_model_id, sync_worker_model_to_proxy
+
+    if (not request.client or request.client.host not in ("127.0.0.1", "::1")
+            or request.headers.get("origin") not in ("http://127.0.0.1:3000", "http://localhost:3000")
+            or request.headers.get("content-type", "").split(";")[0] != "application/json"):
+        raise HTTPException(403, "请从本机 FuturesQuant 研究台配置弱模型")
+    try:
+        body = await request.json()
+        config_path = str(body.get("configPath") or "configs/futures.formal.yaml").strip()
+        raw_model = str(body.get("model") or "").strip()
+        sync_proxy = bool(body.get("syncProxy", True))
+        if not raw_model:
+            raise ValueError("请选择弱模型")
+        model = normalize_model_id(raw_model)
+    except (AttributeError, ValueError) as exc:
+        raise HTTPException(422, str(exc) or "请检查弱模型设置") from None
+
+    cfg_path = (PROJECT_ROOT / Path(config_path).expanduser()).resolve()
+    try:
+        raw = read_config(cfg_path)
+        raw.setdefault("agent", {})["model"] = model
+        # Validate before writing back
+        updated_cfg = load_futures_config(cfg_path, document=raw)
+        cfg_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        raise HTTPException(422, f"保存配置文件失败：{exc}") from None
+
+    proxy_synced = False
+    proxy_warning = ""
+    if sync_proxy:
+        try:
+            proxy_key = sync_worker_model_to_proxy(model)
+            proxy_synced = True
+        except ValueError as exc:
+            proxy_key = get_proxy_key_state()
+            proxy_warning = str(exc)
+    else:
+        proxy_key = get_proxy_key_state()
+
+    return ApiResponse(success=True, data={
+        "model": model,
+        "configSha256": updated_cfg.digest(),
+        "proxySynced": proxy_synced,
+        "proxyWarning": proxy_warning or None,
+        "proxyKey": proxy_key,
+    })
+
+
 @app.get("/api/v1/futures/profile", response_model=ApiResponse)
 def get_futures_profile(configPath: str = "configs/futures.formal.yaml"):
     from quantaalpha.llm.supervisor import public_settings
