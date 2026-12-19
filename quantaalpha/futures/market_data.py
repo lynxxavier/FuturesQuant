@@ -323,6 +323,8 @@ def load_opening_prices(config: FuturesConfig, markets: MarketData) -> tuple[pd.
     if config.openings is None:
         raise ValueError("data.openings: a session-opening price table is required for futures research")
     openings, info = _load_table(config.openings, "openings", config.exchanges)
+    if getattr(config, "sectors", ()):
+        openings = openings.loc[openings["contract_id"].isin(markets.contracts["contract_id"])].reset_index(drop=True)
     _check(
         ~openings["contract_id"].isin(markets.contracts["contract_id"]), openings, "openings",
         "contract missing from contract master",
@@ -333,13 +335,21 @@ def load_opening_prices(config: FuturesConfig, markets: MarketData) -> tuple[pd.
 def load_fundamentals(config: FuturesConfig):
     if config.fundamentals is None:
         return None, None
-    return _load_table(config.fundamentals, "fundamentals", config.exchanges)
+    frame, info = _load_table(config.fundamentals, "fundamentals", config.exchanges)
+    if getattr(config, "sectors", ()):
+        from quantaalpha.futures.sectors import sector_product_set
+        allowed = sector_product_set(config.sectors)
+        if allowed is not None and "product" in frame.columns:
+            frame = frame.loc[frame["product"].str.upper().isin(allowed)].reset_index(drop=True)
+    return frame, info
 
 
 def load_cash_settlements(config: FuturesConfig, markets: MarketData):
     if config.cash_settlements is None:
         return None, None
     prices, info = _load_table(config.cash_settlements, "cash_settlements", config.exchanges)
+    if getattr(config, "sectors", ()):
+        prices = prices.loc[prices["contract_id"].isin(markets.contracts["contract_id"])].reset_index(drop=True)
     _check(~prices["contract_id"].isin(markets.contracts["contract_id"]), prices,
            "cash_settlements", "contract missing from contract master")
     return prices, info

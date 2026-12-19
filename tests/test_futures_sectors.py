@@ -127,6 +127,11 @@ def test_real_snapshot_sector_filtering_and_operators():
     assert "CFFEX" not in set(data_comm.contracts["exchange"].unique())
     assert "IF" not in set(data_comm.contracts["product"].unique())
     assert "RB" in set(data_comm.contracts["product"].unique())
+    from quantaalpha.futures.market_data import load_fundamentals, load_opening_prices
+    openings_comm, _ = load_opening_prices(comm_cfg, data_comm)
+    assert not openings_comm.empty and "CFFEX" not in set(openings_comm["exchange"].unique())
+    fund_comm, _ = load_fundamentals(comm_cfg)
+    assert fund_comm is not None and not fund_comm.empty
 
     # Ferrous-only pool + GROUP_ZSCORE + GROUP_DEMEAN + $is_ferrous indicator
     ferrous_cfg = replace(
