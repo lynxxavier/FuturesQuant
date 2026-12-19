@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  AlertTriangle, Archive, ArchiveRestore, Check, ChevronDown, ChevronRight,
+  AlertTriangle, Archive, ArchiveRestore, Check, ChevronDown, ChevronLeft, ChevronRight,
   Copy, FlaskConical, Layers, RefreshCw, Search, ShieldCheck, Sparkles, Trash2,
 } from 'lucide-react';
 import { createFactorCombo, deleteFuturesFactor, syncFactorGmValidation, updateFactorStatus } from '@/services/api';
@@ -41,6 +41,20 @@ const fmtSigned = (v: number | null | undefined, digits = 4) =>
 const fmtPct = (v: number | null | undefined) =>
   v == null ? '—' : (v > 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
 
+const PAGE_SIZE = 10;
+
+function buildPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | 'ellipsis')[] = [1];
+  if (current > 3) pages.push('ellipsis');
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (current < total - 2) pages.push('ellipsis');
+  pages.push(total);
+  return pages;
+}
+
 export function FactorLibrary({
   configPath, factors, summary, busy, onRefresh, onInspectRun, onUseCombo, onError,
 }: Props) {
@@ -48,6 +62,7 @@ export function FactorLibrary({
   const [scope, setScope] = useState<ScopeFilter>('active');
   const [category, setCategory] = useState('all');
   const [sortBy, setSortBy] = useState<SortKey>('rank_ic');
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [working, setWorking] = useState(false);
@@ -87,6 +102,18 @@ export function FactorLibrary({
       return num(bb?.mean_daily_rank_ic) - num(ba?.mean_daily_rank_ic);
     });
   }, [factors, query, scope, category, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const pagedFactors = useMemo(
+    () => filtered.slice(startIdx, startIdx + PAGE_SIZE),
+    [filtered, startIdx],
+  );
+  const pageNumbers = useMemo(
+    () => buildPageNumbers(currentPage, totalPages),
+    [currentPage, totalPages],
+  );
 
   const byId = useMemo(() => new Map(factors.map(f => [f.canonical_id || f.factor_id, f])), [factors]);
   const validSelected = selected.filter(id => byId.has(id));
@@ -235,25 +262,25 @@ export function FactorLibrary({
       <div className="relative min-w-[200px] flex-1">
         <Search size={13} className="pointer-events-none absolute left-2.5 top-2.5 text-muted-foreground" />
         <input
-          value={query} onChange={e => setQuery(e.target.value)}
+          value={query} onChange={e => { setQuery(e.target.value); setPage(1); }}
           placeholder="搜索因子名、表达式、类别或运行 ID…"
           className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/30"
         />
       </div>
       <div className="flex flex-wrap gap-0.5 rounded-lg border border-border/80 bg-muted/60 p-0.5">
-        {scopes.map(([k, label]) => <button key={k} type="button" onClick={() => setScope(k)}
+        {scopes.map(([k, label]) => <button key={k} type="button" onClick={() => { setScope(k); setPage(1); }}
           className={'rounded-md px-2.5 py-1 font-medium transition-all ' + (scope === k
             ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
             : 'text-foreground/75 hover:bg-background/80 hover:text-foreground')}>
           {label}
         </button>)}
       </div>
-      <select value={category} onChange={e => setCategory(e.target.value)}
+      <select value={category} onChange={e => { setCategory(e.target.value); setPage(1); }}
         className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground">
         <option value="all">全部逻辑维度</option>
         {allCategories.map(c => <option key={c} value={c}>{c}</option>)}
       </select>
-      <select value={sortBy} onChange={e => setSortBy(e.target.value as SortKey)}
+      <select value={sortBy} onChange={e => { setSortBy(e.target.value as SortKey); setPage(1); }}
         className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground">
         <option value="rank_ic">按 RankIC 排序</option>
         <option value="delta">按较基准增量排序</option>
@@ -304,7 +331,7 @@ export function FactorLibrary({
       {!filtered.length && <p className="py-4 text-sm text-muted-foreground">
         {factors.length ? '当前筛选条件下没有匹配的期货因子。' : '暂无已归档的期货因子。'}
       </p>}
-      {filtered.map(factor => {
+      {pagedFactors.map(factor => {
         const cid = factor.canonical_id || factor.factor_id;
         const isChecked = validSelected.includes(cid);
         const isOpen = !!expanded[cid];
@@ -460,5 +487,51 @@ export function FactorLibrary({
         </div>;
       })}
     </div>
+
+    {filtered.length > 0 && (
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs">
+        <span className="text-muted-foreground tabular-nums">
+          显示第 <b className="text-foreground">{startIdx + 1}</b>–<b className="text-foreground">{Math.min(startIdx + PAGE_SIZE, filtered.length)}</b> 个，共 <b className="text-foreground">{filtered.length}</b> 个因子（每页 {PAGE_SIZE} 个）
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={currentPage <= 1}
+            onClick={() => setPage(Math.max(1, currentPage - 1))}
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-border/80 bg-background px-2.5 font-medium text-foreground transition hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
+          >
+            <ChevronLeft size={12} />上一页
+          </button>
+          {pageNumbers.map((item, idx) =>
+            item === 'ellipsis' ? (
+              <span key={'el-' + idx} className="px-1.5 text-muted-foreground">…</span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setPage(item)}
+                aria-current={item === currentPage ? 'page' : undefined}
+                className={
+                  'inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-md px-2 font-medium tabular-nums transition-all '
+                  + (item === currentPage
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                    : 'border border-border/70 bg-background text-foreground/80 hover:bg-accent hover:text-foreground')
+                }
+              >
+                {item}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            disabled={currentPage >= totalPages}
+            onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-border/80 bg-background px-2.5 font-medium text-foreground transition hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
+          >
+            下一页<ChevronRight size={12} />
+          </button>
+        </div>
+      </div>
+    )}
   </section>;
 }
