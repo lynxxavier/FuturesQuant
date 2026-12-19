@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" role="img" aria-label="FuturesQuant 双模型协同架构图">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" role="img" aria-label="FuturesQuant Hierarchical Dual-Model Workflow">
   <defs>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#f8fafc"/>
-      <stop offset="100%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#eef2f9"/>
     </linearGradient>
     <linearGradient id="strongGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#4f46e5"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
+      <stop offset="0%" stop-color="#4338ca"/>
+      <stop offset="100%" stop-color="#6366f1"/>
     </linearGradient>
     <linearGradient id="fastGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0284c7"/>
-      <stop offset="100%" stop-color="#0ea5e9"/>
+      <stop offset="0%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#0284c7"/>
     </linearGradient>
     <linearGradient id="engineGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#059669"/>
-      <stop offset="100%" stop-color="#10b981"/>
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#059669"/>
     </linearGradient>
     <linearGradient id="sealGrad" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#b45309"/>
@@ -36,17 +36,17 @@
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
     </marker>
     <style>
-      .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
-      .title { font-size: 22px; font-weight: 800; fill: #0f172a; }
-      .sub { font-size: 13px; font-weight: 500; fill: #475569; }
+      .f { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+      .title { font-size: 21px; font-weight: 800; fill: #0f172a; }
+      .sub { font-size: 12.5px; font-weight: 500; fill: #475569; }
       .lane-title { font-size: 14px; font-weight: 700; fill: #ffffff; }
       .lane-sub { font-size: 11px; font-weight: 500; fill: #e2e8f0; }
-      .card-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
-      .card-body { font-size: 12px; fill: #475569; }
-      .card-em { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .card-body { font-size: 11.8px; fill: #334155; }
+      .card-em { font-size: 11.8px; font-weight: 700; fill: #1e293b; }
       .pill-text { font-size: 11px; font-weight: 700; }
       .arrow-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
-      .foot { font-size: 11px; fill: #64748b; }
+      .foot { font-size: 10.8px; fill: #64748b; }
     </style>
   </defs>
 
@@ -54,213 +54,196 @@
   <rect x="0" y="0" width="1240" height="660" rx="20" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="36" y="42" class="f title">FuturesQuant 双模型协同架构：把 Tokens 花在刀刃上</text>
-  <text x="36" y="65" class="f sub">强模型只做最值钱的“定方向 · 复盘纠偏 · 终审把关”（默认仅 3 次调用）；快模型做“模板翻译与变异”；本地程序 0 Token 展开参数、硬门槛体检与掘金回测</text>
+  <text x="36" y="40" class="f title">FuturesQuant 双模型协同执行时序与算力切分（Hierarchical Dual-Model Execution Pipeline）</text>
+  <text x="36" y="63" class="f sub">强模型专注经济学假设与诊断归因（3 次/轮 · ~8% Tokens）；快模型负责结构化模板演化（~92% Tokens）；本地确定性引擎 0-Token 执行 9 项统计硬门槛与掘金回测</text>
 
   <!-- Top-right Cost Legend -->
-  <g transform="translate(888, 22)">
-    <rect x="0" y="0" width="316" height="44" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-    <circle cx="20" cy="22" r="6" fill="#4f46e5"/>
-    <text x="32" y="26" class="f pill-text" fill="#312e81">强模型 3次/轮</text>
-    <circle cx="128" cy="22" r="6" fill="#0284c7"/>
-    <text x="140" y="26" class="f pill-text" fill="#0c4a6e">快模型 低价执行</text>
-    <circle cx="242" cy="22" r="6" fill="#059669"/>
-    <text x="254" y="26" class="f pill-text" fill="#065f46">本地 0 Token</text>
+  <g transform="translate(862, 18)">
+    <rect x="0" y="0" width="342" height="44" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <circle cx="18" cy="22" r="5.5" fill="#4f46e5"/>
+    <text x="29" y="26" class="f pill-text" fill="#312e81">强模型 ~8% (3次)</text>
+    <circle cx="136" cy="22" r="5.5" fill="#0284c7"/>
+    <text x="147" y="26" class="f pill-text" fill="#0c4a6e">快模型 ~92% (执行)</text>
+    <circle cx="258" cy="22" r="5.5" fill="#059669"/>
+    <text x="269" y="26" class="f pill-text" fill="#065f46">本地 0 Token</text>
   </g>
 
   <!-- ==================== LANE 1: STRONG MODEL ==================== -->
   <g transform="translate(36, 92)">
     <rect x="0" y="0" width="1168" height="156" rx="16" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
-    <!-- Lane header -->
     <rect x="0" y="0" width="228" height="156" rx="16" fill="url(#strongGrad)"/>
     <rect x="212" y="0" width="16" height="156" fill="url(#strongGrad)"/>
-    <text x="20" y="34" class="f lane-title">强模型 · 研究总监</text>
-    <text x="20" y="54" class="f lane-sub">仅负责动脑、纠偏与终审</text>
-    <!-- Brand Pills (Safe Text + Color Dots, No Official Trademark Logos) -->
+    <text x="20" y="34" class="f lane-title">强模型 · 研究主管</text>
+    <text x="20" y="54" class="f lane-sub">战略假设 · 诊断归因 · 受限终审</text>
     <g transform="translate(18, 70)">
       <rect x="0" y="0" width="60" height="24" rx="12" fill="#ffffff" fill-opacity="0.95"/>
       <circle cx="13" cy="12" r="4.5" fill="#10a37f"/>
       <text x="23" y="16" class="f pill-text" fill="#0f172a">GPT</text>
-
       <rect x="66" y="0" width="66" height="24" rx="12" fill="#ffffff" fill-opacity="0.95"/>
       <circle cx="79" cy="12" r="4.5" fill="#d97757"/>
       <text x="89" y="16" class="f pill-text" fill="#0f172a">Claude</text>
-
       <rect x="138" y="0" width="66" height="24" rx="12" fill="#ffffff" fill-opacity="0.95"/>
       <circle cx="151" cy="12" r="4.5" fill="#4285f4"/>
       <text x="161" y="16" class="f pill-text" fill="#0f172a">Gemini</text>
     </g>
-    <rect x="18" y="104" width="192" height="36" rx="8" fill="#312e81" fill-opacity="0.38"/>
-    <text x="28" y="120" class="f" font-size="11" font-weight="600" fill="#e0e7ff">任意强模型 API / 本地 Agent</text>
-    <text x="28" y="134" class="f" font-size="10.5" fill="#c7d2fe">全程隔离封存测试集 · 预算独立计数</text>
+    <rect x="18" y="104" width="192" height="36" rx="8" fill="#1e1b4b" fill-opacity="0.42"/>
+    <text x="28" y="120" class="f" font-size="11" font-weight="600" fill="#e0e7ff">OpenAI/Responses API 或本地 Agent</text>
+    <text x="28" y="134" class="f" font-size="10.5" fill="#c7d2fe">全程物理隔离封存测试集 · 独立预算锁</text>
 
-    <!-- Card S1: Plan -->
+    <!-- Card S1 -->
     <g transform="translate(248, 18)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="276" height="120" rx="12" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
       <rect x="14" y="12" width="54" height="20" rx="10" fill="#e0e7ff"/>
       <text x="22" y="26" class="f pill-text" fill="#4338ca">调用 #1</text>
-      <text x="76" y="27" class="f card-title">立项规划（4 条互补方向）</text>
-      <text x="14" y="52" class="f card-body">• 按实际可用字段过滤经典期货因子族</text>
-      <text x="14" y="72" class="f card-body">• 制定经济学假设、对照基准与证伪条件</text>
-      <text x="14" y="92" class="f card-body">• 避免重复挖动量/均线等已知老信号</text>
-      <text x="14" y="110" class="f" font-size="11" font-weight="600" fill="#4f46e5">输出：4 份结构化分支研究任务</text>
+      <text x="76" y="27" class="f card-title">行业细分立项（N 条正交分支）</text>
+      <text x="14" y="52" class="f card-body">• 注入行业池档案与快照实际可用字段</text>
+      <text x="14" y="71" class="f card-body">• 构建传导机制、对照基线与证伪条件</text>
+      <text x="14" y="90" class="f card-body">• 引导 GROUP_ZSCORE 消除板块量纲污染</text>
+      <text x="14" y="110" class="f" font-size="11" font-weight="600" fill="#4f46e5">输出：结构化研究假设与多分支检验指令</text>
     </g>
 
-    <!-- Card S2: Mid Review -->
+    <!-- Card S2 -->
     <g transform="translate(556, 18)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="286" height="120" rx="12" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
       <rect x="14" y="12" width="54" height="20" rx="10" fill="#e0e7ff"/>
       <text x="22" y="26" class="f pill-text" fill="#4338ca">调用 #2</text>
-      <text x="76" y="27" class="f card-title">中期复盘与方向纠偏</text>
-      <text x="14" y="52" class="f card-body">• 审阅分年/分板块稳定性与多周期衰减</text>
-      <text x="14" y="72" class="f card-body">• 审查换手扣费夏普、换月占比与正交增量</text>
-      <text x="14" y="92" class="f card-body">• 裁定：CONTINUE / REDIRECT / STOP</text>
-      <text x="14" y="110" class="f" font-size="11" font-weight="600" fill="#4f46e5">价值：方向不对及时止损，不白烧算力</text>
+      <text x="76" y="27" class="f card-title">中期全维诊断与轨迹纠偏</text>
+      <text x="14" y="52" class="f card-body">• 审查分年/分板块 IC 与 1/5/10/20d 开盘衰减</text>
+      <text x="14" y="71" class="f card-body">• 核验交错持有扣费夏普、换月归因与正交增量</text>
+      <text x="14" y="90" class="f card-body">• 裁定：CONTINUE / REDIRECT / STOP</text>
+      <text x="14" y="110" class="f" font-size="11" font-weight="600" fill="#4f46e5">价值：淘汰失效产业链假设，集中火力降换手</text>
     </g>
 
-    <!-- Card S3: Final Review -->
+    <!-- Card S3 -->
     <g transform="translate(874, 18)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="276" height="120" rx="12" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5"/>
       <rect x="14" y="12" width="54" height="20" rx="10" fill="#e0e7ff"/>
       <text x="22" y="26" class="f pill-text" fill="#4338ca">调用 #3</text>
-      <text x="76" y="27" class="f card-title">终审拍板（防伪高分）</text>
-      <text x="14" y="52" class="f card-body">• 仅允许在「硬门槛通过池」里择优</text>
-      <text x="14" y="72" class="f card-body">• 核验经济学逻辑与因子库互补性</text>
-      <text x="14" y="92" class="f card-body">• 通过则签发冻结凭证，不达标全拒</text>
-      <text x="14" y="110" class="f" font-size="11" font-weight="600" fill="#4f46e5">约束：无权绕过统计硬门槛放行候选</text>
+      <text x="76" y="27" class="f card-title">受限终审与参数冻结</text>
+      <text x="14" y="52" class="f card-body">• 仅可在「9 项硬门槛幸存池」中择优</text>
+      <text x="14" y="71" class="f card-body">• 复核与基准联合重训的配对 RankIC 增量</text>
+      <text x="14" y="90" class="f card-body">• 签发 SHA-256 冻结票据，不达标则全拒</text>
+      <text x="14" y="110" class="f" font-size="11" font-weight="600" fill="#4f46e5">铁律：大模型无权推翻程序统计门槛</text>
     </g>
   </g>
 
   <!-- ==================== LANE 2: FAST WORKER MODEL ==================== -->
   <g transform="translate(36, 274)">
     <rect x="0" y="0" width="1168" height="130" rx="16" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
-    <!-- Lane header -->
     <rect x="0" y="0" width="228" height="130" rx="16" fill="url(#fastGrad)"/>
     <rect x="212" y="0" width="16" height="130" fill="url(#fastGrad)"/>
-    <text x="20" y="32" class="f lane-title">执行模型 · 快模型助手</text>
-    <text x="20" y="50" class="f lane-sub">低价高频，专注公式翻译与微调</text>
+    <text x="20" y="32" class="f lane-title">快模型 · 高吞吐执行层</text>
+    <text x="20" y="50" class="f lane-sub">模板转译 · 定向演化 · 反代同步</text>
     <g transform="translate(18, 64)">
       <rect x="0" y="0" width="76" height="22" rx="11" fill="#ffffff" fill-opacity="0.95"/>
       <circle cx="12" cy="11" r="4" fill="#2563eb"/>
       <text x="21" y="15" class="f pill-text" fill="#0f172a">DeepSeek</text>
-
       <rect x="82" y="0" width="54" height="22" rx="11" fill="#ffffff" fill-opacity="0.95"/>
       <circle cx="94" cy="11" r="4" fill="#7c3aed"/>
       <text x="103" y="15" class="f pill-text" fill="#0f172a">Qwen</text>
-
       <rect x="142" y="0" width="56" height="22" rx="11" fill="#ffffff" fill-opacity="0.95"/>
       <circle cx="154" cy="11" r="4" fill="#0ea5e9"/>
-      <text x="163" y="15" class="f pill-text" fill="#0f172a">兼容API</text>
+      <text x="163" y="15" class="f pill-text" fill="#0f172a">网关池</text>
     </g>
-    <text x="20" y="108" class="f" font-size="10.5" fill="#e0f2fe">支持 WorkBuddy / 任意 OpenAI 兼容接口</text>
+    <text x="20" y="108" class="f" font-size="10.5" fill="#e0f2fe">控制台选模型 → 实时同步反代密钥白名单</text>
 
     <!-- Card W1 -->
     <g transform="translate(248, 16)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="380" height="98" rx="12" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5"/>
-      <text x="16" y="26" class="f card-title">第 1 轮：模板翻译（Template + Params）</text>
-      <text x="16" y="48" class="f card-body">• 按 4 条立项任务输出精炼公式模板与参数范围</text>
-      <text x="16" y="67" class="f card-body">• 优先使用复权价 $adj_close、全合约持仓、期限结构与仓单</text>
-      <text x="16" y="86" class="f" font-size="11" font-weight="600" fill="#0284c7">不再手写几十个重复公式，大幅减少语法报错与 Token 消耗</text>
+      <text x="16" y="25" class="f card-title">第 1 轮：结构化模板转译（Template + Params）</text>
+      <text x="16" y="47" class="f card-body">• 输出算子骨架与受控参数集，交由 Python 确定性展开</text>
+      <text x="16" y="66" class="f card-body">• 结合 $adj_* 复权价、现货基差率、3年库存分位与行业算子</text>
+      <text x="16" y="85" class="f" font-size="11" font-weight="600" fill="#0284c7">消除重复手写公式的语法损耗与多重检验失控</text>
     </g>
 
     <!-- Card W2 -->
     <g transform="translate(664, 16)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="486" height="98" rx="12" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5"/>
-      <text x="16" y="26" class="f card-title">第 2 轮：定向变异、跨分支交叉与证据整理</text>
-      <text x="16" y="48" class="f card-body">• 严格执行强模型中期纠偏指令（如改加低波过滤、剔除换月噪声）</text>
-      <text x="16" y="67" class="f card-body">• 对首轮优胜方向做结构变异与互补信号交叉，生成新一轮候选模板</text>
-      <text x="16" y="86" class="f" font-size="11" font-weight="600" fill="#0284c7">支持防篡改断点续跑（--resume-from），异常中断不重复花钱</text>
+      <text x="16" y="25" class="f card-title">第 2 轮：AlphaAgentLoop 定向变异、交叉与断点续跑</text>
+      <text x="16" y="47" class="f card-body">• 执行强模型 REDIRECT 约束（如 5 日均值平滑降换手、互补信号线性合成）</text>
+      <text x="16" y="66" class="f card-body">• 响应级 SHA-256 账本缓存，支持防篡改断点续跑（--resume-from）</text>
+      <text x="16" y="85" class="f" font-size="11" font-weight="600" fill="#0284c7">额度耗尽或中断可无损恢复，已评估候选零重复计费</text>
     </g>
   </g>
 
   <!-- ==================== LANE 3: LOCAL 0-TOKEN ENGINE ==================== -->
   <g transform="translate(36, 430)">
     <rect x="0" y="0" width="1168" height="174" rx="16" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
-    <!-- Lane header -->
     <rect x="0" y="0" width="228" height="174" rx="16" fill="url(#engineGrad)"/>
     <rect x="212" y="0" width="16" height="174" fill="url(#engineGrad)"/>
-    <text x="20" y="34" class="f lane-title">本地确定性程序</text>
-    <text x="20" y="54" class="f lane-sub">0 Token 消耗 · 客观统计裁判</text>
-    <rect x="18" y="70" width="192" height="84" rx="10" fill="#064e3b" fill-opacity="0.32"/>
-    <text x="28" y="90" class="f" font-size="11" font-weight="700" fill="#d1fae5">底层技术栈</text>
-    <text x="28" y="108" class="f" font-size="10.5" fill="#ecfdf5">• Python + AST 语法与防前视校验</text>
-    <text x="28" y="125" class="f" font-size="10.5" fill="#ecfdf5">• Qlib / LightGBM 21日滚动验证</text>
-    <text x="28" y="142" class="f" font-size="10.5" fill="#ecfdf5">• 掘金 GM3 真实合约回测同步</text>
+    <text x="20" y="34" class="f lane-title">本地确定性裁判引擎</text>
+    <text x="20" y="54" class="f lane-sub">0 Token · 9 项硬门槛 · 掘金回测</text>
+    <rect x="18" y="70" width="192" height="86" rx="10" fill="#022c22" fill-opacity="0.38"/>
+    <text x="28" y="89" class="f" font-size="11" font-weight="700" fill="#d1fae5">确定性基础设施</text>
+    <text x="28" y="107" class="f" font-size="10.5" fill="#ecfdf5">• 35+ PIT 字段 &amp; 行业池隔离</text>
+    <text x="28" y="124" class="f" font-size="10.5" fill="#ecfdf5">• AST 白名单防前视 &amp; 等价去重</text>
+    <text x="28" y="141" class="f" font-size="10.5" fill="#ecfdf5">• Qlib 21日扩展训练 + GM3 撮合</text>
 
-    <!-- Card E1: Expand & Validate -->
+    <!-- Card E1 -->
     <g transform="translate(248, 18)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="276" height="138" rx="12" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
-      <text x="14" y="26" class="f card-title">① 参数展开与无前视计算</text>
-      <text x="14" y="48" class="f card-body">• 单模板定量展开（上限控制）</text>
-      <text x="14" y="67" class="f card-body">• AST 白名单校验，禁止未来函数</text>
-      <text x="14" y="86" class="f card-body">• 26 个期货字段 + 仓单 PIT 对齐</text>
-      <text x="14" y="105" class="f card-body">• 5/10/20 日波动率标准化标签</text>
-      <text x="14" y="126" class="f" font-size="11" font-weight="600" fill="#059669">训练集 2018-2022 → 验证集 2023-2026.04</text>
+      <text x="14" y="25" class="f card-title">① PIT 特征工程与滚动建模</text>
+      <text x="14" y="47" class="f card-body">• 商品/金融池隔离 + 真实行业板块分组</text>
+      <text x="14" y="66" class="f card-body">• AkShare 库存/现货基差 + 掘金仓单对齐</text>
+      <text x="14" y="85" class="f card-body">• h 日波动率标准化次日开盘可交易标签</text>
+      <text x="14" y="104" class="f card-body">• 21 交易日滚动扩展 LightGBM 预测</text>
+      <text x="14" y="126" class="f" font-size="11" font-weight="600" fill="#059669">预热 2017 → 训练 2018-2022 → 验证 2023-2026</text>
     </g>
 
-    <!-- Card E2: Rich Diagnostics + Hard Gates -->
+    <!-- Card E2 -->
     <g transform="translate(550, 18)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="302" height="138" rx="12" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
-      <text x="14" y="26" class="f card-title">② 全维体检报告 &amp; 硬统计门槛</text>
-      <text x="14" y="48" class="f card-body">• 分年/分板块稳定性 · 1/5/10/20日开盘衰减</text>
-      <text x="14" y="67" class="f card-body">• 交错持有期换手与扣费夏普 · 换月日占比</text>
-      <text x="14" y="86" class="f card-body">• 基准/动量/展期/库内正交增量 IC</text>
-      <text x="14" y="105" class="f card-body">• Newey-West t 值 + 全局多重检验 √(2 ln N)</text>
-      <text x="14" y="126" class="f" font-size="11" font-weight="600" fill="#059669">相关性 ≤ 0.80 · 正式模式缺失诊断直接拦截</text>
+      <text x="14" y="25" class="f card-title">② 全维诊断 &amp; 9 项 Fail-Closed 硬门槛</text>
+      <text x="14" y="47" class="f card-body">• Newey-West t ≥ 1.96 &amp; 全局多重检验 √(2 ln N)</text>
+      <text x="14" y="66" class="f card-body">• 基准/动量/展期/库内正交增量 IC &amp; |ρ| ≤ 0.80</text>
+      <text x="14" y="85" class="f card-body">• 1/5/10/20d 开盘至开盘衰减 &amp; 交错分批扣费夏普</text>
+      <text x="14" y="104" class="f card-body">• 后半段确认 IC &gt; 0 · 换月占比 ≤ 60% · 板块广度</text>
+      <text x="14" y="126" class="f" font-size="11" font-weight="600" fill="#059669">正式模式下任一诊断缺失默认拦截（Fail-Closed）</text>
     </g>
 
-    <!-- Card E3: GM3 Sync & Sealed Test -->
+    <!-- Card E3 -->
     <g transform="translate(878, 18)" filter="url(#cardShadow)">
       <rect x="0" y="0" width="272" height="138" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
       <rect x="0" y="0" width="272" height="32" rx="12" fill="url(#sealGrad)"/>
       <rect x="0" y="20" width="272" height="12" fill="url(#sealGrad)"/>
-      <text x="14" y="21" class="f" font-size="13" font-weight="700" fill="#ffffff">③ 掘金实盘口径回测 &amp; 封存锁</text>
-      <text x="14" y="52" class="f card-em">验证期自动同步（不碰测试集）：</text>
-      <text x="14" y="70" class="f card-body">• 达标/入选因子自动同步掘金策略</text>
-      <text x="14" y="88" class="f card-body">• 按持有期调仓 + 非调仓日主力换月</text>
-      <text x="14" y="110" class="f card-em" fill="#92400e">封存测试集（SQLite 审计锁）：</text>
-      <text x="14" y="128" class="f card-body">• 到期后独立发起 --gm-backtest</text>
+      <text x="14" y="21" class="f" font-size="13" font-weight="700" fill="#ffffff">③ 掘金真实合约回测 &amp; 封存锁</text>
+      <text x="14" y="51" class="f card-em">持有期对齐验证回测（GM3 策略同步）：</text>
+      <text x="14" y="69" class="f card-body">• 过关因子自动同步至掘金「因子挖掘回测」</text>
+      <text x="14" y="87" class="f card-body">• 每 h 日再平衡 + 非调仓日仅处理主力移仓</text>
+      <text x="14" y="109" class="f card-em" fill="#92400e">独立样本外封存期（SQLite 审计锁）：</text>
+      <text x="14" y="127" class="f card-body">• 冻结票据核验通过方可解封执行 --gm-backtest</text>
     </g>
   </g>
 
   <!-- ==================== FLOW ARROWS ==================== -->
-  <!-- S1 -> W1 -->
   <path d="M 422 230 L 422 288" stroke="#4f46e5" stroke-width="2.4" fill="none" marker-end="url(#arrowIndigo)"/>
-  <text x="430" y="264" class="f arrow-lbl" fill="#4338ca">下发 4 条方向任务</text>
+  <text x="430" y="264" class="f arrow-lbl" fill="#4338ca">下发多分支假设</text>
 
-  <!-- W1 -> E1 -->
   <path d="M 422 388 L 422 446" stroke="#0284c7" stroke-width="2.4" fill="none" marker-end="url(#arrowBlue)"/>
-  <text x="430" y="422" class="f arrow-lbl" fill="#0369a1">输出公式模板</text>
+  <text x="430" y="422" class="f arrow-lbl" fill="#0369a1">输出参数化模板</text>
 
-  <!-- E1 -> E2 -->
   <path d="M 560 518 L 584 518" stroke="#059669" stroke-width="2.4" fill="none" marker-end="url(#arrowGreen)"/>
 
-  <!-- E2 -> S2 (upward feedback) -->
   <path d="M 668 446 L 668 398 L 682 398 L 682 232" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrowGreen)"/>
   <rect x="618" y="405" width="128" height="20" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
-  <text x="626" y="419" class="f arrow-lbl" fill="#047857">提交全维开发集体检</text>
+  <text x="626" y="419" class="f arrow-lbl" fill="#047857">全维开发集诊断</text>
 
-  <!-- S2 -> W2 -->
   <path d="M 790 230 L 790 288" stroke="#4f46e5" stroke-width="2.4" fill="none" marker-end="url(#arrowIndigo)"/>
-  <text x="798" y="264" class="f arrow-lbl" fill="#4338ca">纠偏指令 / 继续</text>
+  <text x="798" y="264" class="f arrow-lbl" fill="#4338ca">REDIRECT 纠偏</text>
 
-  <!-- W2 -> E2 -->
   <path d="M 790 388 L 790 446" stroke="#0284c7" stroke-width="2.4" fill="none" marker-end="url(#arrowBlue)"/>
-  <text x="798" y="422" class="f arrow-lbl" fill="#0369a1">第 2 轮变异交叉</text>
+  <text x="798" y="422" class="f arrow-lbl" fill="#0369a1">受控变异与交叉</text>
 
-  <!-- E2 -> E3 -->
   <path d="M 888 518 L 912 518" stroke="#059669" stroke-width="2.4" fill="none" marker-end="url(#arrowGreen)"/>
 
-  <!-- E2 -> S3 (eligible pool to final review) -->
   <path d="M 888 470 L 902 470 L 902 260 L 1018 260 L 1018 232" stroke="#059669" stroke-width="2.2" fill="none" marker-end="url(#arrowGreen)"/>
   <rect x="912" y="248" width="102" height="20" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
-  <text x="920" y="262" class="f arrow-lbl" fill="#047857">硬门槛通过池</text>
+  <text x="920" y="262" class="f arrow-lbl" fill="#047857">9项门槛幸存池</text>
 
-  <!-- S3 -> E3 (approved freeze) -->
   <path d="M 1110 230 L 1110 446" stroke="#d97706" stroke-width="2.4" fill="none" marker-end="url(#arrowAmber)"/>
   <rect x="1044" y="405" width="132" height="20" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
-  <text x="1052" y="419" class="f arrow-lbl" fill="#b45309">终审冻结 → 掘金回测</text>
+  <text x="1052" y="419" class="f arrow-lbl" fill="#b45309">冻结票据 → 掘金回测</text>
 
   <!-- Footer compliance note -->
-  <text x="36" y="636" class="f foot">注：图中 GPT / Claude / Gemini / DeepSeek / Qwen 仅表示本项目通过标准 API 兼容调用的常见模型示例，相关名称与商标归各自所有者所有。</text>
+  <text x="36" y="636" class="f foot">注：图中 GPT / Claude / Gemini / DeepSeek / Qwen 仅表示通过标准 OpenAI/Responses 协议兼容接入的模型类别示例，相关名称归各自所有者所有。</text>
 </svg>

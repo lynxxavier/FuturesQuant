@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" role="img" aria-label="Upstream QuantaAlpha vs FuturesQuant Architecture Comparison">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1022"/>
+      <stop offset="55%" stop-color="#111833"/>
+      <stop offset="100%" stop-color="#0d1b2e"/>
+    </linearGradient>
+    <linearGradient id="legacyHdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="fqHdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="55%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="supGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="wrkGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+    <linearGradient id="engGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="datGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#271002"/>
+    </linearGradient>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <style>
+      .f { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+      .h1 { font-size: 21px; font-weight: 800; fill: #f8fafc; }
+      .sub { font-size: 12.5px; font-weight: 500; fill: #94a3b8; }
+      .sec-hdr { font-size: 13.5px; font-weight: 700; fill: #ffffff; }
+      .node-t { font-size: 12.5px; font-weight: 700; fill: #f1f5f9; }
+      .node-s { font-size: 11px; fill: #cbd5e1; }
+      .node-m { font-size: 10.5px; fill: #94a3b8; }
+      .warn-t { font-size: 12px; font-weight: 700; fill: #fda4af; }
+      .warn-b { font-size: 11px; fill: #fecdd3; }
+      .tag { font-size: 10.5px; font-weight: 700; }
+      .foot { font-size: 10.5px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Outer Dark Celestial Canvas -->
+  <rect x="0" y="0" width="1280" height="780" rx="22" fill="url(#canvasBg)" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Subtle Celestial Grid Accent -->
+  <circle cx="1140" cy="80" r="160" fill="#6366f1" fill-opacity="0.08"/>
+  <circle cx="160" cy="680" r="190" fill="#0ea5e9" fill-opacity="0.07"/>
+
+  <!-- Top Title Bar -->
+  <text x="36" y="40" class="f h1">架构演进对比：原版 QuantaAlpha（股票单模型闭环）vs. FuturesQuant（期货分层双模型架构）</text>
+  <text x="36" y="62" class="f sub">Architectural Evolution from Monolithic Equity OHLCV Factor Loop (arXiv:2602.07085) to Institutional Commodity Futures Multi-Agent System</text>
+
+  <!-- Top-Right Badge -->
+  <g transform="translate(956, 20)">
+    <rect x="0" y="0" width="288" height="42" rx="11" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="16" y="19" class="f tag" fill="#a5b4fc">继承底座：AlphaAgentLoop · AST 去重 · Qlib</text>
+    <text x="16" y="34" class="f tag" fill="#34d399">重构核心：双模型分层 · 期货 PIT 数据 · 9 项硬门槛</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- PANEL A: UPSTREAM QUANTAALPHA (EQUITY SINGLE-MODEL LOOP)                  -->
+  <!-- ========================================================================= -->
+  <g transform="translate(32, 82)">
+    <rect x="0" y="0" width="1216" height="202" rx="16" fill="#151d30" stroke="#334155" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1216" height="34" rx="16" fill="url(#legacyHdr)"/>
+    <rect x="0" y="20" width="1216" height="14" fill="url(#legacyHdr)"/>
+    <text x="20" y="22" class="f sec-hdr">A. 原版 QuantaAlpha 挖掘架构（Upstream Equity Single-LLM Evolutionary Loop · arXiv:2602.07085）</text>
+    <text x="955" y="22" class="f tag" fill="#e2e8f0">面向股票宽截面（300~5000 股）· 单一模型驱动</text>
+
+    <!-- 4 Pipeline Nodes on Left (x=20..760) -->
+    <!-- Node A1 -->
+    <g transform="translate(20, 50)">
+      <rect x="0" y="0" width="156" height="106" rx="11" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <text x="12" y="22" class="f node-t">① 股票日频量价</text>
+      <text x="12" y="42" class="mono node-m">Equity OHLCV + VWAP</text>
+      <text x="12" y="62" class="f node-s">• 连续永续交易标的</text>
+      <text x="12" y="80" class="f node-s">• 无到期交割与换月跳空</text>
+      <text x="12" y="96" class="f node-m">• 宽横截面统计自由度高</text>
+    </g>
+
+    <path d="M 178 103 L 200 103" stroke="#94a3b8" stroke-width="1.8" fill="none" marker-end="url(#arrSlate)"/>
+
+    <!-- Node A2 -->
+    <g transform="translate(204, 50)">
+      <rect x="0" y="0" width="182" height="106" rx="11" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+      <text x="12" y="22" class="f node-t">② 单一 LLM 包办全流程</text>
+      <text x="12" y="42" class="mono node-m">Single Monolithic LLM</text>
+      <text x="12" y="62" class="f node-s">• 同一模型提假设 + 写公式</text>
+      <text x="12" y="80" class="f node-s">• 同一模型读结果 + 做变异</text>
+      <text x="12" y="96" class="f" font-size="10.5" fill="#fda4af">• 强模型极贵 / 弱模型同质化</text>
+    </g>
+
+    <path d="M 388 103 L 410 103" stroke="#94a3b8" stroke-width="1.8" fill="none" marker-end="url(#arrSlate)"/>
+
+    <!-- Node A3 -->
+    <g transform="translate(414, 50)">
+      <rect x="0" y="0" width="166" height="106" rx="11" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <text x="12" y="22" class="f node-t">③ 自由表达式生成</text>
+      <text x="12" y="42" class="mono node-m">Free-Form Factor Coder</text>
+      <text x="12" y="62" class="f node-s">• 逐条手写完整算子公式</text>
+      <text x="12" y="80" class="f node-s">• 易出括号/未注册字段错</text>
+      <text x="12" y="96" class="f node-m">• 窗口微调刷样本内得分</text>
+    </g>
+
+    <path d="M 582 103 L 604 103" stroke="#94a3b8" stroke-width="1.8" fill="none" marker-end="url(#arrSlate)"/>
+
+    <!-- Node A4 -->
+    <g transform="translate(608, 50)">
+      <rect x="0" y="0" width="168" height="106" rx="11" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <text x="12" y="22" class="f node-t">④ 单维 IC 筛选与演化</text>
+      <text x="12" y="42" class="mono node-m">Qlib IC + Mutation DAG</text>
+      <text x="12" y="62" class="f node-s">• 侧重预测 IC / ICIR 排序</text>
+      <text x="12" y="80" class="f node-s">• LLM 自行总结反馈迭代</text>
+      <text x="12" y="96" class="f node-m">• 本地理想化日频换仓</text>
+    </g>
+
+    <!-- Feedback loop arrow under A4 -> A2 -->
+    <path d="M 692 158 L 692 182 L 295 182 L 295 158" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arrSlate)"/>
+    <text x="415" y="177" class="f node-m">AlphaAgentLoop 多轮变异 / 交叉闭环（同一验证集反复寻优）</text>
+
+    <!-- Right-side Bottleneck Callout (x=796..1198) -->
+    <g transform="translate(796, 46)">
+      <rect x="0" y="0" width="402" height="142" rx="12" fill="#2a121f" stroke="#be123c" stroke-width="1.3"/>
+      <text x="14" y="22" class="f warn-t">⚠ 直接移植至中国商品期货的四大失灵痛点</text>
+      <text x="14" y="44" class="f warn-b">1. 换月与基本面盲区：未复权主力跳空伪造假趋势，无基差/库存/利润</text>
+      <text x="14" y="66" class="f warn-b">2. 窄截面伪高分：活跃商品仅 ~70 个且混入股指国债，极易赌板块 Beta</text>
+      <text x="14" y="88" class="f warn-b">3. 缺乏多重检验裁判：LLM 擅长给随机噪声编故事，验证集反复刷失效</text>
+      <text x="14" y="110" class="f warn-b">4. 交易成本失真：1 日预测配日频全换仓，实盘净值被手续费与滑点吃穿</text>
+      <text x="14" y="131" class="f" font-size="10.5" font-weight="700" fill="#fb7185">→ 必须在保留演化内核的基础上，彻底重构分层推理、数据与统计裁判层</text>
+    </g>
+  </g>
+
+  <!-- Transition Badge Between Panel A & Panel B -->
+  <g transform="translate(470, 291)">
+    <rect x="0" y="0" width="340" height="24" rx="12" fill="#312e81" stroke="#6366f1" stroke-width="1.2"/>
+    <text x="20" y="16" class="f tag" fill="#e0e7ff">▼ 保留 AlphaAgentLoop 演化调度内核 · 全栈重构期货双模型投研架构 ▼</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- PANEL B: FUTURESQUANT HIERARCHICAL ARCHITECTURE                           -->
+  <!-- ========================================================================= -->
+  <g transform="translate(32, 322)">
+    <rect x="0" y="0" width="1216" height="422" rx="16" fill="#0f172a" stroke="#4f46e5" stroke-width="1.6"/>
+    <rect x="0" y="0" width="1216" height="36" rx="16" fill="url(#fqHdr)"/>
+    <rect x="0" y="20" width="1216" height="16" fill="url(#fqHdr)"/>
+    <text x="20" y="23" class="f sec-hdr">B. FuturesQuant 分层挖掘架构（Hierarchical Supervisor-Worker × Futures PIT Data × Fail-Closed Gatekeeper）</text>
+    <text x="910" y="23" class="f tag" fill="#ffffff">实测算力分配：强模型 ~8% · 快模型 ~92% · 评测引擎 0 Token</text>
+
+    <!-- LEFT COLUMN: L0 FUTURES PIT DATA & SECTOR STACK (x=18, y=50, w=274, h=354) -->
+    <g transform="translate(18, 50)">
+      <rect x="0" y="0" width="274" height="354" rx="13" fill="url(#datGrad)" stroke="#d97706" stroke-width="1.3"/>
+      <rect x="14" y="14" width="84" height="20" rx="6" fill="#f59e0b" fill-opacity="0.22"/>
+      <text x="22" y="28" class="f tag" fill="#fcd34d">L0 · 数据底座</text>
+      <text x="106" y="28" class="f node-t">期货 PIT 微观与基本面</text>
+
+      <rect x="14" y="44" width="246" height="66" rx="9" fill="#0f172a" fill-opacity="0.65" stroke="#78350f" stroke-width="1"/>
+      <text x="24" y="63" class="f" font-size="11.5" font-weight="700" fill="#fde68a">行业品种池隔离 &amp; 组内中性算子</text>
+      <text x="24" y="80" class="f node-s">• 全商品池（剔除股指/国债）&amp; 单板块池</text>
+      <text x="24" y="97" class="mono" font-size="10" fill="#fcd34d">GROUP_ZSCORE · GROUP_DEMEAN · $is_*</text>
+
+      <rect x="14" y="118" width="246" height="76" rx="9" fill="#0f172a" fill-opacity="0.65" stroke="#78350f" stroke-width="1"/>
+      <text x="24" y="137" class="f" font-size="11.5" font-weight="700" fill="#fde68a">无跳空连续行情 &amp; 期限全曲线</text>
+      <text x="24" y="154" class="f node-s">• 同合约收益累乘复权指数 $adj_*</text>
+      <text x="24" y="170" class="f node-s">• 全合约总持仓 $total_product_oi</text>
+      <text x="24" y="186" class="f node-s">• 展期 / 全曲线斜率 / 蝶式曲率 / 4 链利润</text>
+
+      <rect x="14" y="202" width="246" height="92" rx="9" fill="#0f172a" fill-opacity="0.65" stroke="#78350f" stroke-width="1"/>
+      <text x="24" y="221" class="f" font-size="11.5" font-weight="700" fill="#fde68a">多源 PIT 基本面引擎（无前视对齐）</text>
+      <text x="24" y="238" class="f node-s">• AkShare 99期货全历史库存 (同比/3年分位)</text>
+      <text x="24" y="254" class="f node-s">• 生意社 100ppi 每日现货与期现基差率</text>
+      <text x="24" y="270" class="f node-s">• 掘金 GM3 注册仓单 &amp; 外部 CSV/Excel 插件</text>
+      <text x="24" y="286" class="f node-m">• 8x 极值毛刺过滤 + available_at 严格截断</text>
+
+      <rect x="14" y="302" width="246" height="38" rx="8" fill="#78350f" fill-opacity="0.45"/>
+      <text x="24" y="319" class="f" font-size="10.5" font-weight="700" fill="#fef3c7">覆盖 6 大交易所 · 90 品种 · 35+ 注册字段</text>
+      <text x="24" y="333" class="f" font-size="10" fill="#fde68a">动态按当前快照可用字段过滤经典因子族种子</text>
+    </g>
+
+    <!-- RIGHT 3 TIERS (x=312..1198) -->
+    <!-- TIER 1: STRONG MODEL SUPERVISOR (y=50, h=106) -->
+    <g transform="translate(312, 50)">
+      <rect x="0" y="0" width="886" height="106" rx="13" fill="url(#supGrad)" stroke="#6366f1" stroke-width="1.4"/>
+      <text x="16" y="23" class="f" font-size="12.5" font-weight="800" fill="#e0e7ff">L1 · 强模型研究主管（Research Supervisor · GPT / Claude / Gemini / 本地 Agent · 固定 3 次调用 / ~8% Tokens）</text>
+
+      <!-- S1 -->
+      <rect x="16" y="34" width="268" height="60" rx="9" fill="#0f172a" fill-opacity="0.72" stroke="#818cf8" stroke-width="1"/>
+      <text x="26" y="52" class="f" font-size="11.5" font-weight="700" fill="#c7d2fe">Checkpoint #1 · 行业经济学立项</text>
+      <text x="26" y="69" class="f node-s">基于板块驱动与可用字段拆解 4 条正交分支</text>
+      <text x="26" y="84" class="f node-m">明确机制、对照基线（5 因子）与可证伪条件</text>
+
+      <!-- S2 -->
+      <rect x="308" y="34" width="276" height="60" rx="9" fill="#0f172a" fill-opacity="0.72" stroke="#818cf8" stroke-width="1"/>
+      <text x="318" y="52" class="f" font-size="11.5" font-weight="700" fill="#c7d2fe">Checkpoint #2 · 中期全维诊断纠偏</text>
+      <text x="318" y="69" class="f node-s">审阅分年/分板块 IC、衰减、扣费夏普与换月占比</text>
+      <text x="318" y="84" class="f node-m">裁定 CONTINUE / REDIRECT / STOP 砍掉失效分支</text>
+
+      <!-- S3 -->
+      <rect x="608" y="34" width="262" height="60" rx="9" fill="#0f172a" fill-opacity="0.72" stroke="#818cf8" stroke-width="1"/>
+      <text x="618" y="52" class="f" font-size="11.5" font-weight="700" fill="#c7d2fe">Checkpoint #3 · 受限终审与冻结</text>
+      <text x="618" y="69" class="f node-s">仅允许在「9 项硬门槛通过池」内择优或全拒</text>
+      <text x="618" y="84" class="f node-m">无权推翻统计裁判 · 签发防篡改 frozen_plan</text>
+    </g>
+
+    <!-- TIER 2: FAST WORKER MODEL (y=172, h=96) -->
+    <g transform="translate(312, 172)">
+      <rect x="0" y="0" width="886" height="96" rx="13" fill="url(#wrkGrad)" stroke="#0ea5e9" stroke-width="1.4"/>
+      <text x="16" y="23" class="f" font-size="12.5" font-weight="800" fill="#bae6fd">L2 · 快模型执行层（Fast Worker · DeepSeek / Qwen / WorkBuddy 网关反代实时白名单同步 · ~92% Tokens）</text>
+
+      <rect x="16" y="33" width="416" height="51" rx="9" fill="#0f172a" fill-opacity="0.72" stroke="#38bdf8" stroke-width="1"/>
+      <text x="26" y="51" class="f" font-size="11.5" font-weight="700" fill="#7dd3fc">结构化模板转译（Template + Parameter Grid）</text>
+      <text x="26" y="69" class="f node-s">将经济学假设转译为带参公式模板（替代手写海量公式，降低语法错误）</text>
+
+      <rect x="454" y="33" width="416" height="51" rx="9" fill="#0f172a" fill-opacity="0.72" stroke="#38bdf8" stroke-width="1"/>
+      <text x="464" y="51" class="f" font-size="11.5" font-weight="700" fill="#7dd3fc">受控演化变异（AlphaAgentLoop）&amp; 账本断点续跑</text>
+      <text x="464" y="69" class="f node-s">严格执行强模型 REDIRECT 约束做平滑/组合演化；支持 SHA-256 校验续跑</text>
+    </g>
+
+    <!-- TIER 3: 0-TOKEN DETERMINISTIC REFEREE & GM3 ENGINE (y=284, h=120) -->
+    <g transform="translate(312, 284)">
+      <rect x="0" y="0" width="886" height="120" rx="13" fill="url(#engGrad)" stroke="#10b981" stroke-width="1.4"/>
+      <text x="16" y="23" class="f" font-size="12.5" font-weight="800" fill="#a7f3d0">L3 · 本地确定性统计裁判与掘金实盘回测引擎（0-Token Referee · Qlib Rolling LightGBM · GM3 Execution）</text>
+
+      <!-- E1 -->
+      <rect x="16" y="34" width="256" height="74" rx="9" fill="#0f172a" fill-opacity="0.75" stroke="#34d399" stroke-width="1"/>
+      <text x="26" y="52" class="f" font-size="11.5" font-weight="700" fill="#6ee7b7">① 网格展开 &amp; AST 防前视建模</text>
+      <text x="26" y="69" class="f node-s">• 受控上限参数展开 + AST 规范化去重</text>
+      <text x="26" y="85" class="f node-s">• 5/10/20日波动率标准化可交易开盘标签</text>
+      <text x="26" y="100" class="f node-m">• 21 日扩展窗口 Qlib LightGBM 滚动验证</text>
+
+      <!-- E2 -->
+      <rect x="288" y="34" width="322" height="74" rx="9" fill="#0f172a" fill-opacity="0.75" stroke="#34d399" stroke-width="1"/>
+      <text x="298" y="52" class="f" font-size="11.5" font-weight="700" fill="#6ee7b7">② 9 项 Fail-Closed 硬统计门槛（客观裁判）</text>
+      <text x="298" y="69" class="f node-s">• RankIC &amp; Newey-West t 值 + 全局多重检验 √(2 ln N)</text>
+      <text x="298" y="85" class="f node-s">• 基准/动量/展期/库内正交增量 IC &amp; 相关性 |ρ| ≤ 0.80</text>
+      <text x="298" y="100" class="f node-m">• 后半段确认 IC &gt; 0 · 换月占比 ≤ 60% · 正板块占比 ≥ 50%</text>
+
+      <!-- E3 -->
+      <rect x="626" y="34" width="244" height="74" rx="9" fill="#1c1917" fill-opacity="0.88" stroke="#f59e0b" stroke-width="1.2"/>
+      <text x="636" y="52" class="f" font-size="11.5" font-weight="700" fill="#fcd34d">③ 持有期对齐掘金回测 &amp; 封存锁</text>
+      <text x="636" y="69" class="f node-s">• 调仓周期 = 预测跨度 + 非调仓日仅移仓</text>
+      <text x="636" y="85" class="f node-s">• 过关因子自动同步 GM3 验证回测</text>
+      <text x="636" y="100" class="f" font-size="10.5" fill="#fbbf24">• SQLite 封存审计锁保护独立样本外测试期</text>
+    </g>
+
+    <!-- Connecting Arrows inside Panel B -->
+    <!-- L0 -> L1/L2/L3 -->
+    <path d="M 292 102 L 310 102" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+    <path d="M 292 220 L 310 220" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+    <path d="M 292 344 L 310 344" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+
+    <!-- L1 <-> L2 <-> L3 vertical flows -->
+    <path d="M 462 156 L 462 170" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arrIndigo)"/>
+    <path d="M 462 268 L 462 282" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#arrCyan)"/>
+    <path d="M 756 284 L 756 270" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4,3" fill="none" marker-end="url(#arrEmerald)"/>
+    <path d="M 650 284 L 650 158" stroke="#34d399" stroke-width="2" stroke-dasharray="4,3" fill="none" marker-end="url(#arrEmerald)"/>
+    <path d="M 780 156 L 780 170" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arrIndigo)"/>
+    <path d="M 900 284 L 900 158" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrEmerald)"/>
+    <path d="M 1054 156 L 1054 282" stroke="#fbbf24" stroke-width="2.2" fill="none" marker-end="url(#arrAmber)"/>
+  </g>
+
+  <!-- Footer -->
+  <text x="36" y="764" class="f foot">Upstream Foundation: QuantaAlpha (MIT License, arXiv:2602.07085) · FuturesQuant Architecture: Hierarchical LLM Supervision + Point-in-Time Commodity Microstructure + Deterministic Multiple-Testing Referee</text>
+</svg>
