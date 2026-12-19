@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, RefreshCw, SlidersHorizontal, Zap } from 'lucide-react';
+import { CheckCircle2, RefreshCw, SlidersHorizontal, Star, X, Zap } from 'lucide-react';
 import { fetchWorkerModels, saveSupervisor, saveWorkerModel } from '@/services/api';
 import type {
   AgentBudget,
@@ -78,6 +78,19 @@ function EndpointForm({ saved, onSave }: { saved?: SupervisorSettings; onSave: (
   </div>;
 }
 
+const FAVORITE_MODELS_KEY = 'fq-worker-favorite-models';
+
+function readFavoriteModels(): string[] {
+  try {
+    const raw = localStorage.getItem(FAVORITE_MODELS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
 function WorkerModelForm({
   configPath,
   currentModel,
@@ -89,11 +102,30 @@ function WorkerModelForm({
 }) {
   const [info, setInfo] = useState<WorkerModelsPayload>();
   const [selected, setSelected] = useState(currentModel);
+  const [favorites, setFavorites] = useState<string[]>(() => readFavoriteModels());
   const [syncProxy, setSyncProxy] = useState(true);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+
+  const updateFavorites = (updater: (prev: string[]) => string[]) => {
+    setFavorites(prev => {
+      const next = updater(prev);
+      try {
+        localStorage.setItem(FAVORITE_MODELS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  };
+
+  const toggleFavorite = (modelId: string) => {
+    const id = modelId.trim();
+    if (!id) return;
+    updateFavorites(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [id, ...prev]));
+  };
 
   const loadModels = () => {
     setLoading(true);
@@ -116,7 +148,12 @@ function WorkerModelForm({
   }, [configPath, currentModel]);
 
   const models = info?.models || [];
-  const hasSelectedInList = !selected || models.some(m => m.id === selected);
+  const modelById = new Map(models.map(m => [m.id, m]));
+  const favoriteSet = new Set(favorites);
+  const favoriteModels = favorites.map(id => modelById.get(id) || { id, raw_id: id, name: id });
+  const otherModels = models.filter(m => !favoriteSet.has(m.id));
+  const isSelectedFavorite = Boolean(selected && favoriteSet.has(selected));
+  const hasSelectedInList = !selected || models.some(m => m.id === selected) || favoriteSet.has(selected);
   const proxyKey = info?.proxyKey;
   const activeModel = info?.currentModel || currentModel;
   const proxyAllowed = proxyKey?.allowed_models || [];
@@ -201,13 +238,47 @@ function WorkerModelForm({
             {!hasSelectedInList && selected && (
               <option value={selected}>{selected}（当前配置）</option>
             )}
-            {models.map(m => (
-              <option key={m.id} value={m.id}>
-                {m.name}{m.credits ? ` [${m.credits}]` : ''} · {m.id}
-              </option>
-            ))}
+            {favoriteModels.length > 0 && (
+              <optgroup label={`★ 已收藏模型（${favoriteModels.length}）`}>
+                {favoriteModels.map(m => (
+                  <option key={'fav-' + m.id} value={m.id}>
+                    ★ {m.name}{m.credits ? ` [${m.credits}]` : ''} · {m.id}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {favoriteModels.length > 0 ? (
+              <optgroup label={`全部可用模型（${otherModels.length}）`}>
+                {otherModels.map(m => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}{m.credits ? ` [${m.credits}]` : ''} · {m.id}
+                  </option>
+                ))}
+              </optgroup>
+            ) : (
+              models.map(m => (
+                <option key={m.id} value={m.id}>
+                  {m.name}{m.credits ? ` [${m.credits}]` : ''} · {m.id}
+                </option>
+              ))
+            )}
           </select>
         </label>
+
+        <button
+          type="button"
+          onClick={() => toggleFavorite(selected)}
+          disabled={!selected.trim()}
+          title={isSelectedFavorite ? '取消收藏当前选中模型' : '收藏当前选中模型到顶部快捷栏'}
+          className={'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-all disabled:opacity-45 ' + (
+            isSelectedFavorite
+              ? 'border-amber-400/60 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:border-amber-400/40 dark:text-amber-300'
+              : 'border-border/80 bg-background text-muted-foreground hover:border-amber-400/50 hover:text-foreground'
+          )}
+        >
+          <Star size={13} className={isSelectedFavorite ? 'fill-amber-400 text-amber-500' : ''} />
+          {isSelectedFavorite ? '已收藏' : '收藏'}
+        </button>
 
         <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 text-xs text-foreground">
           <input
@@ -228,6 +299,45 @@ function WorkerModelForm({
           {saving ? '同步中…' : (syncProxy ? '应用并同步反代' : '仅更新配置')}
         </button>
       </div>
+
+      {favoriteModels.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-300">
+            <Star size={11} className="fill-amber-400 text-amber-500" />常用收藏：
+          </span>
+          {favoriteModels.map(m => {
+            const active = selected === m.id;
+            return (
+              <span
+                key={m.id}
+                className={'inline-flex items-center gap-1 rounded-full border pl-2.5 pr-1.5 py-0.5 transition-all ' + (
+                  active
+                    ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                    : 'border-amber-400/35 bg-amber-500/[0.06] text-foreground/85 hover:border-amber-400/65'
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => { setSelected(m.id); setNotice(''); }}
+                  className="inline-flex items-center gap-1 font-medium"
+                  title={`切换到 ${m.id}`}
+                >
+                  <span>{m.name}</span>
+                  {m.credits && <span className="font-mono text-[10px] opacity-75">{m.credits}</span>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(m.id)}
+                  title="取消收藏"
+                  className="rounded-full p-0.5 text-muted-foreground hover:bg-background/80 hover:text-foreground"
+                >
+                  <X size={10} />
+                </button>
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {proxyKey?.connected && (
         <p className={muted}>
