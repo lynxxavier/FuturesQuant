@@ -1,0 +1,378 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" width="1400" height="820" role="img" aria-label="Figure 1: FuturesQuant Hierarchical Dual-Model Factor Discovery Pipeline and Token Attribution">
+  <defs>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrIndigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <filter id="softShadow" x="-3%" y="-4%" width="106%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .sans { font-family: "Helvetica Neue", "Inter", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .serif { font-family: Georgia, "Times New Roman", "Noto Serif SC", serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+      .fig-title { font-size: 16.5px; font-weight: 800; fill: #0f172a; letter-spacing: -0.2px; }
+      .fig-sub { font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .phase-hdr { font-size: 12px; font-weight: 800; fill: #1e293b; letter-spacing: 0.2px; }
+      .phase-foot { font-size: 10.5px; font-weight: 600; fill: #475569; }
+      .box-title { font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .box-body { font-size: 10.8px; fill: #334155; }
+      .box-note { font-size: 10.2px; font-style: italic; fill: #475569; }
+      .pill { font-size: 10px; font-weight: 700; }
+      .chart-hdr { font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .chart-lbl { font-size: 10.6px; fill: #334155; }
+      .chart-val { font-size: 10.4px; font-weight: 700; fill: #0f172a; }
+      .caption { font-size: 11.3px; fill: #1e293b; }
+    </style>
+  </defs>
+
+  <!-- Pure White Academic Paper Background -->
+  <rect x="0" y="0" width="1400" height="820" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- ==================== TOP HEADER & LEGEND ==================== -->
+  <text x="28" y="31" class="sans fig-title">FuturesQuant: Hierarchical Dual-Model Factor Discovery Pipeline &amp; Empirical Token Attribution</text>
+  <text x="28" y="49" class="sans fig-sub">End-to-end execution trace on 79 Chinese commodity futures (46 candidates · 798 validation days · 172,371 total tokens · 62.6 min wall-clock)</text>
+
+  <!-- Legend Box (top right) -->
+  <g transform="translate(806, 15)">
+    <rect x="0" y="0" width="566" height="40" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="12" y="13" width="12" height="12" rx="3" fill="#eef2ff" stroke="#4338ca" stroke-width="1.4"/>
+    <text x="29" y="23" class="sans pill" fill="#312e81">Strong Model (8.2% · 3 calls)</text>
+
+    <rect x="178" y="13" width="12" height="12" rx="3" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.4"/>
+    <text x="195" y="23" class="sans pill" fill="#0c4a6e">Fast Worker (63.1%)</text>
+
+    <rect x="308" y="13" width="12" height="12" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.4" stroke-dasharray="2.5,1.5"/>
+    <text x="325" y="23" class="sans pill" fill="#92400e">Worker Opt→0 (28.7%)</text>
+
+    <rect x="454" y="13" width="12" height="12" rx="3" fill="#ecfdf5" stroke="#15803d" stroke-width="1.4"/>
+    <text x="471" y="23" class="sans pill" fill="#14532d">Local (0 Token)</text>
+  </g>
+
+  <!-- ==================== PHASE I: PIT DATA & POOL ==================== -->
+  <g transform="translate(28, 70)">
+    <rect x="0" y="0" width="248" height="466" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <rect x="0" y="0" width="248" height="28" rx="10" fill="#f1f5f9"/>
+    <rect x="0" y="16" width="248" height="12" fill="#f1f5f9"/>
+    <line x1="0" y1="28" x2="248" y2="28" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="12" y="19" class="sans phase-hdr">Phase I · PIT Data &amp; Universe</text>
+
+    <!-- Box 1.1 -->
+    <g transform="translate(12, 42)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="224" height="118" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="1.3"/>
+      <rect x="160" y="8" width="56" height="18" rx="9" fill="#dcfce7" stroke="#86efac" stroke-width="0.9"/>
+      <text x="169" y="20.5" class="mono pill" fill="#15803d">0 Token</text>
+      <text x="10" y="21" class="sans box-title">1.1 Multi-Source PIT Data</text>
+      <text x="10" y="42" class="sans box-body">• 6 Exchanges · 90 products · 1.21M bars</text>
+      <text x="10" y="60" class="sans box-body">• Roll-adjusted continuous <tspan class="mono">$adj_*</tspan></text>
+      <text x="10" y="78" class="sans box-body">• AkShare 99qh inv. + 100ppi spot basis</text>
+      <text x="10" y="96" class="sans box-body">• GM3 receipts + external plugins (889k)</text>
+      <text x="10" y="111" class="sans box-note">Strict cutoff: available_at ≤ 19:00 CST</text>
+    </g>
+
+    <!-- Arrow 1.1 -> 1.2 -->
+    <path d="M 124 160 L 124 180" stroke="#15803d" stroke-width="1.5" fill="none" marker-end="url(#arrGreen)"/>
+
+    <!-- Box 1.2 -->
+    <g transform="translate(12, 184)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="224" height="112" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="1.3"/>
+      <rect x="160" y="8" width="56" height="18" rx="9" fill="#dcfce7" stroke="#86efac" stroke-width="0.9"/>
+      <text x="169" y="20.5" class="mono pill" fill="#15803d">0 Token</text>
+      <text x="10" y="21" class="sans box-title">1.2 Sector Isolation</text>
+      <text x="10" y="42" class="sans box-body">• <tspan class="mono">commodity</tspan> pool (excl. 8 CFFEX fin.)</text>
+      <text x="10" y="60" class="sans box-body">• 79 active products · 41 PIT fields</text>
+      <text x="10" y="78" class="sans box-body">• True industry <tspan class="mono">GROUP_ZSCORE/DEMEAN</tspan></text>
+      <text x="10" y="96" class="sans box-body">• 6 sector dummies (<tspan class="mono">$is_ferrous</tspan>, ...)</text>
+    </g>
+
+    <!-- Arrow 1.2 -> 1.3 -->
+    <path d="M 124 296 L 124 316" stroke="#15803d" stroke-width="1.5" fill="none" marker-end="url(#arrGreen)"/>
+
+    <!-- Box 1.3 -->
+    <g transform="translate(12, 320)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="224" height="114" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="1.3"/>
+      <rect x="160" y="8" width="56" height="18" rx="9" fill="#dcfce7" stroke="#86efac" stroke-width="0.9"/>
+      <text x="169" y="20.5" class="mono pill" fill="#15803d">0 Token</text>
+      <text x="10" y="21" class="sans box-title">1.3 Split &amp; Reference Base</text>
+      <text x="10" y="42" class="sans box-body">• Warmup 2017 · Train 2018–2022</text>
+      <text x="10" y="60" class="sans box-body">• Validation 2023–2026.04 (798 d)</text>
+      <text x="10" y="78" class="sans box-body">• 5d vol-scaled open-to-open labels</text>
+      <text x="10" y="96" class="sans box-body">• 21d expanding Qlib 5-factor baseline</text>
+    </g>
+
+    <text x="14" y="454" class="mono phase-foot">Time: ~3.2 min | Tokens: 0 (0.0%)</text>
+  </g>
+
+  <!-- ==================== PHASE II: PLAN & ROUND 1 ==================== -->
+  <g transform="translate(302, 70)">
+    <rect x="0" y="0" width="332" height="466" rx="10" fill="#fafbff" stroke="#a5b4fc" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <rect x="0" y="0" width="332" height="28" rx="10" fill="#eef2ff"/>
+    <rect x="0" y="16" width="332" height="12" fill="#eef2ff"/>
+    <line x1="0" y1="28" x2="332" y2="28" stroke="#c7d2fe" stroke-width="1"/>
+    <text x="12" y="19" class="sans phase-hdr" fill="#312e81">Phase II · Initiation &amp; Round-1 Exploration</text>
+
+    <!-- Box 2.1: Supervisor #1 -->
+    <g transform="translate(12, 42)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="308" height="106" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+      <rect x="194" y="8" width="106" height="19" rx="9" fill="#4338ca"/>
+      <text x="202" y="21" class="mono pill" fill="#ffffff">⚡ 3,147 (1.8%)</text>
+      <text x="10" y="21" class="sans box-title" fill="#1e1b4b">2.1 Supervisor #1: Plan (立项)</text>
+      <text x="10" y="43" class="sans box-body">• Reads 41 live fields + sector profiles + 5 baselines</text>
+      <text x="10" y="61" class="sans box-body">• Formulates 4 orthogonal commodity hypotheses</text>
+      <text x="10" y="79" class="sans box-body">• Sets explicit mechanism, controls &amp; falsifiers</text>
+      <text x="10" y="96" class="sans box-note">1 frontier call · zero sealed-test visibility</text>
+    </g>
+
+    <path d="M 166 148 L 166 168" stroke="#4338ca" stroke-width="1.6" fill="none" marker-end="url(#arrIndigo)"/>
+
+    <!-- Box 2.2: Worker R1 Formula Gen -->
+    <g transform="translate(12, 172)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="308" height="96" rx="8" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.5"/>
+      <rect x="186" y="8" width="114" height="19" rx="9" fill="#0369a1"/>
+      <text x="193" y="21" class="mono pill" fill="#ffffff">⚡ 33,367 (19.4%)</text>
+      <text x="10" y="21" class="sans box-title" fill="#0c4a6e">2.2 Worker: Formula Gen (×4)</text>
+      <text x="10" y="43" class="sans box-body">• 4 branch calls via WorkBuddy reverse proxy</text>
+      <text x="10" y="61" class="sans box-body">• Translates plan into 23 structured formulas/grids</text>
+      <text x="10" y="79" class="sans box-body">• Avg. 8,342 tok/branch (deepseek-v4.1-flash)</text>
+    </g>
+
+    <path d="M 166 268 L 166 288" stroke="#0369a1" stroke-width="1.6" fill="none" marker-end="url(#arrBlue)"/>
+
+    <!-- Box 2.3: 0-Token R1 Evaluation -->
+    <g transform="translate(12, 292)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="308" height="82" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="1.4"/>
+      <rect x="242" y="8" width="58" height="18" rx="9" fill="#dcfce7" stroke="#86efac" stroke-width="0.9"/>
+      <text x="251" y="20.5" class="mono pill" fill="#15803d">0 Token</text>
+      <text x="10" y="21" class="sans box-title" fill="#14532d">2.3 Round-1 Eval (22× Qlib · ~26m)</text>
+      <text x="10" y="42" class="sans box-body">• AST whitelist + dedup + 21d rolling LightGBM</text>
+      <text x="10" y="59" class="sans box-body">• Orthogonalized vs. baseline + prior library</text>
+      <text x="10" y="74" class="sans box-note">Hits 00020 (IC 0.0206, Sharpe +0.722) &amp; 00016 (5/5 sec+)</text>
+    </g>
+
+    <path d="M 166 374 L 166 390" stroke="#15803d" stroke-width="1.4" fill="none" marker-end="url(#arrGreen)"/>
+
+    <!-- Box 2.4: Worker R1 Evidence Summary (Reducible) -->
+    <g transform="translate(12, 393)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="308" height="44" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.3" stroke-dasharray="4,2"/>
+      <rect x="186" y="12" width="114" height="19" rx="9" fill="#d97706"/>
+      <text x="193" y="25" class="mono pill" fill="#ffffff">⚡ 21,877 (12.7%)</text>
+      <text x="10" y="19" class="sans box-title" fill="#78350f">2.4 Worker: Summary (×4)</text>
+      <text x="10" y="35" class="sans box-note" fill="#92400e">Legacy QuantaAlpha summarizer (Opt → 0 Token)</text>
+    </g>
+
+    <text x="14" y="454" class="mono phase-foot">Calls: 1 Sup + 8 Wrk | Tokens: 58,391 (33.9%)</text>
+  </g>
+
+  <!-- ==================== PHASE III: MID-REVIEW & ROUND 2 ==================== -->
+  <g transform="translate(660, 70)">
+    <rect x="0" y="0" width="348" height="466" rx="10" fill="#fafbff" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <rect x="0" y="0" width="348" height="28" rx="10" fill="#eff6ff"/>
+    <rect x="0" y="16" width="348" height="12" fill="#eff6ff"/>
+    <line x1="0" y1="28" x2="348" y2="28" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="12" y="19" class="sans phase-hdr" fill="#1e3a8a">Phase III · Mid-Run Attribution &amp; Round-2 Evolution</text>
+
+    <!-- Box 3.1: Supervisor #2 -->
+    <g transform="translate(12, 42)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="324" height="114" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+      <rect x="210" y="8" width="106" height="19" rx="9" fill="#4338ca"/>
+      <text x="218" y="21" class="mono pill" fill="#ffffff">⚡ 8,490 (4.9%)</text>
+      <text x="10" y="21" class="sans box-title" fill="#1e1b4b">3.1 Supervisor #2: Mid-Review (中期)</text>
+      <text x="10" y="43" class="sans box-body">• Audits yearly/sector stability, decay, roll-share, Sharpe</text>
+      <text x="10" y="61" class="sans box-body">• Issues <tspan class="mono" font-weight="700" fill="#4338ca">REDIRECT</tspan>: prunes weak TS_SKEW &amp; price mom</text>
+      <text x="10" y="79" class="sans box-body">• Directs linear fusion of 00020 + 00016 (total OI + slope)</text>
+      <text x="10" y="97" class="sans box-body">• Enforces 8–15d smoothing to clear N≈100 MT gate</text>
+    </g>
+
+    <path d="M 174 156 L 174 176" stroke="#4338ca" stroke-width="1.6" fill="none" marker-end="url(#arrIndigo)"/>
+
+    <!-- Box 3.2: Worker Round 2 (3 sub-rows) -->
+    <g transform="translate(12, 180)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="324" height="148" rx="8" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.5"/>
+      <rect x="192" y="8" width="124" height="19" rx="9" fill="#0369a1"/>
+      <text x="198" y="21" class="mono pill" fill="#ffffff">⚡ 103,039 (59.8%)</text>
+      <text x="10" y="21" class="sans box-title" fill="#0c4a6e">3.2 Worker: Round-2 Loop (×12)</text>
+
+      <!-- Sub-row A: Mutation -->
+      <rect x="10" y="34" width="304" height="30" rx="5" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+      <text x="18" y="53" class="sans box-body"><tspan font-weight="700">Mutation (×4):</tspan> directed branch refinement</text>
+      <text x="220" y="53" class="mono pill" fill="#0369a1">22,819 (13.2%)</text>
+
+      <!-- Sub-row B: Formula Gen -->
+      <rect x="10" y="70" width="304" height="30" rx="5" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+      <text x="18" y="89" class="sans box-body"><tspan font-weight="700">Formula Gen (×4):</tspan> 23 Round-2 formulas</text>
+      <text x="220" y="89" class="mono pill" fill="#0369a1">52,557 (30.5%)</text>
+
+      <!-- Sub-row C: Summary (Opt->0) -->
+      <rect x="10" y="106" width="304" height="32" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="18" y="126" class="sans box-body" fill="#78350f"><tspan font-weight="700">Summary (×4):</tspan> reducible → 0-Token</text>
+      <text x="220" y="126" class="mono pill" fill="#b45309">27,663 (16.0%)</text>
+    </g>
+
+    <path d="M 174 328 L 174 348" stroke="#0369a1" stroke-width="1.6" fill="none" marker-end="url(#arrBlue)"/>
+
+    <!-- Box 3.3: 0-Token R2 Evaluation + Paired Retrain -->
+    <g transform="translate(12, 352)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="324" height="84" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="1.4"/>
+      <rect x="258" y="8" width="58" height="18" rx="9" fill="#dcfce7" stroke="#86efac" stroke-width="0.9"/>
+      <text x="267" y="20.5" class="mono pill" fill="#15803d">0 Token</text>
+      <text x="10" y="21" class="sans box-title" fill="#14532d">3.3 Round-2 Eval &amp; Paired Retrain (~29m)</text>
+      <text x="10" y="42" class="sans box-body">• Evaluates 22 candidates; 00039 (t=3.13) &amp; 00031 pass</text>
+      <text x="10" y="59" class="sans box-body">• Jointly retrains Baseline + 00020 (50,553 paired rows)</text>
+      <text x="10" y="75" class="sans box-note">Verified paired ΔRankIC = +0.000793 across 798 days</text>
+    </g>
+
+    <text x="14" y="454" class="mono phase-foot">Calls: 1 Sup + 12 Wrk | Tokens: 111,529 (64.7%)</text>
+  </g>
+
+  <!-- ==================== PHASE IV: REFEREE, FREEZE & EXECUTION ==================== -->
+  <g transform="translate(1034, 70)">
+    <rect x="0" y="0" width="338" height="466" rx="10" fill="#f8fafc" stroke="#6ee7b7" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <rect x="0" y="0" width="338" height="28" rx="10" fill="#ecfdf5"/>
+    <rect x="0" y="16" width="338" height="12" fill="#ecfdf5"/>
+    <line x1="0" y1="28" x2="338" y2="28" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="12" y="19" class="sans phase-hdr" fill="#065f46">Phase IV · Referee, Freeze &amp; GM3 Execution</text>
+
+    <!-- Box 4.1: 9-Gate Statistical Referee -->
+    <g transform="translate(12, 42)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="314" height="148" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="1.5"/>
+      <rect x="248" y="8" width="58" height="18" rx="9" fill="#dcfce7" stroke="#86efac" stroke-width="0.9"/>
+      <text x="257" y="20.5" class="mono pill" fill="#15803d">0 Token</text>
+      <text x="10" y="21" class="sans box-title" fill="#14532d">4.1 9-Gate Fail-Closed Referee</text>
+      <text x="10" y="43" class="sans box-body">① Days ≥ 60 · ② RankIC ≥ 0.005 · ③ t_NW ≥ 1.96</text>
+      <text x="10" y="61" class="sans box-body">④ Global MT haircut: <tspan class="mono">t_NW − √(2 ln N) ≥ 0</tspan></text>
+      <text x="10" y="79" class="sans box-body">⑤ 2nd-Half IC &gt; 0 · ⑥ Orthogonal ΔIC &gt; 0.001</text>
+      <text x="10" y="97" class="sans box-body">⑦ Max |ρ| ≤ 0.80 vs. baseline &amp; library</text>
+      <text x="10" y="115" class="sans box-body">⑧ Roll share ≤ 60% · ⑨ Pos. sectors ≥ 50%</text>
+      <text x="10" y="136" class="sans box-note" fill="#15803d">Invariant: LLM cannot override failed statistical gates</text>
+    </g>
+
+    <path d="M 169 190 L 169 210" stroke="#15803d" stroke-width="1.6" fill="none" marker-end="url(#arrGreen)"/>
+
+    <!-- Box 4.2: Supervisor #3 -->
+    <g transform="translate(12, 214)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="314" height="104" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+      <rect x="200" y="8" width="106" height="19" rx="9" fill="#4338ca"/>
+      <text x="208" y="21" class="mono pill" fill="#ffffff">⚡ 2,451 (1.4%)</text>
+      <text x="10" y="21" class="sans box-title" fill="#1e1b4b">4.2 Supervisor #3: Final Freeze</text>
+      <text x="10" y="43" class="sans box-body">• Constrained strictly to <tspan class="mono">eligible=True</tspan> pool</text>
+      <text x="10" y="61" class="sans box-body">• Verifies economic logic &amp; sector diversity</text>
+      <text x="10" y="79" class="sans box-body">• Issues <tspan class="mono" font-weight="700" fill="#4338ca">ACCEPT</tspan> on 00020 + documents caveats</text>
+      <text x="10" y="96" class="sans box-note">1 frontier call · records rationale &amp; limitations</text>
+    </g>
+
+    <path d="M 169 318 L 169 338" stroke="#b45309" stroke-width="1.6" fill="none" marker-end="url(#arrAmber)"/>
+
+    <!-- Box 4.3: GM3 & Sealed Holdout -->
+    <g transform="translate(12, 342)" filter="url(#softShadow)">
+      <rect x="0" y="0" width="314" height="94" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+      <rect x="248" y="8" width="58" height="18" rx="9" fill="#fef3c7" stroke="#fcd34d" stroke-width="0.9"/>
+      <text x="257" y="20.5" class="mono pill" fill="#b45309">0 Token</text>
+      <text x="10" y="21" class="sans box-title" fill="#78350f">4.3 Freeze, Library &amp; GM3 Sync</text>
+      <text x="10" y="42" class="sans box-body">• Writes SHA-256 <tspan class="mono">frozen_plan.json</tspan> + AST library</text>
+      <text x="10" y="60" class="sans box-body">• Auto-syncs <tspan class="mono">h</tspan>-day rebalanced GM3 validation</text>
+      <text x="10" y="78" class="sans box-body">• SQLite audit lock seals 2026–2027 OOS test</text>
+    </g>
+
+    <text x="14" y="454" class="mono phase-foot">Calls: 1 Sup | Tokens: 2,451 (1.4%)</text>
+  </g>
+
+  <!-- ==================== CROSS-PHASE CONNECTING ARROWS ==================== -->
+  <!-- Phase I -> Phase II -->
+  <path d="M 276 165 L 310 165" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrDark)"/>
+  <path d="M 276 445 L 310 445" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- Phase II (2.3 diagnostics) -> Phase III (3.1 Supervisor #2) -->
+  <path d="M 622 403 L 646 403 L 646 168 L 670 168" stroke="#15803d" stroke-width="1.8" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- Phase III (3.3 eval) -> Phase IV (4.1 9-Gate Referee) -->
+  <path d="M 996 462 L 1020 462 L 1020 184 L 1044 184" stroke="#15803d" stroke-width="1.8" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- ==================== BOTTOM EMPIRICAL QUANTITATIVE PANELS ==================== -->
+  <!-- Panel (a): Horizontal Bar Chart of Exact Token Attribution -->
+  <g transform="translate(28, 554)">
+    <rect x="0" y="0" width="676" height="176" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+    <text x="14" y="21" class="sans chart-hdr">(a) Empirical Token Attribution by Execution Step (Total = 172,371 Tokens across 23 Calls)</text>
+
+    <!-- Scale: max bar width = 285px corresponds to 50% (86,185 tokens) -->
+    <!-- Row 1: Worker Formula Gen 85,924 (49.8%) -->
+    <text x="14" y="46" class="sans chart-lbl">Worker · Formula Generation (×8)</text>
+    <rect x="242" y="34" width="284" height="15" rx="3" fill="#0284c7"/>
+    <text x="534" y="46" class="mono chart-val">85,924 (49.8%)</text>
+
+    <!-- Row 2: Worker Evidence Summary 49,540 (28.7%, reducible) -->
+    <text x="14" y="70" class="sans chart-lbl">Worker · Evidence Summary (×8, Opt→0)</text>
+    <rect x="242" y="58" width="164" height="15" rx="3" fill="#d97706" fill-opacity="0.85"/>
+    <text x="414" y="70" class="mono chart-val" fill="#b45309">49,540 (28.7%)</text>
+
+    <!-- Row 3: Worker Directed Mutation 22,819 (13.2%) -->
+    <text x="14" y="94" class="sans chart-lbl">Worker · Directed Mutation (×4)</text>
+    <rect x="242" y="82" width="75" height="15" rx="3" fill="#38bdf8"/>
+    <text x="325" y="94" class="mono chart-val">22,819 (13.2%)</text>
+
+    <!-- Row 4: Supervisor Mid-Review 8,490 (4.9%) -->
+    <text x="14" y="118" class="sans chart-lbl">Supervisor · Mid-Run Attribution (×1)</text>
+    <rect x="242" y="106" width="28" height="15" rx="3" fill="#4338ca"/>
+    <text x="278" y="118" class="mono chart-val" fill="#312e81">8,490 (4.9%)</text>
+
+    <!-- Row 5: Supervisor Plan 3,147 (1.8%) -->
+    <text x="14" y="142" class="sans chart-lbl">Supervisor · Hypothesis Plan (×1)</text>
+    <rect x="242" y="130" width="11" height="15" rx="3" fill="#6366f1"/>
+    <text x="261" y="142" class="mono chart-val" fill="#312e81">3,147 (1.8%)</text>
+
+    <!-- Row 6: Supervisor Final Freeze 2,451 (1.4%) -->
+    <text x="14" y="164" class="sans chart-lbl">Supervisor · Constrained Freeze (×1)</text>
+    <rect x="242" y="152" width="9" height="15" rx="3" fill="#818cf8"/>
+    <text x="259" y="164" class="mono chart-val" fill="#312e81">2,451 (1.4%)</text>
+  </g>
+
+  <!-- Panel (b): Compute vs. Token Asymmetry + Empirical Winner Metrics -->
+  <g transform="translate(720, 554)">
+    <rect x="0" y="0" width="652" height="176" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+    <text x="14" y="21" class="sans chart-hdr">(b) Token vs. Compute Asymmetry &amp; Verified Winner Summary</text>
+
+    <!-- Stacked Bar 1: Tokens -->
+    <text x="14" y="45" class="sans chart-lbl" font-weight="700">Token Spend (172.4k)</text>
+    <g transform="translate(152, 32)">
+      <rect x="0" y="0" width="40" height="19" rx="3" fill="#4338ca"/>
+      <text x="6" y="13" class="mono pill" fill="#ffffff">8.2%</text>
+      <rect x="41" y="0" width="305" height="19" fill="#0284c7"/>
+      <text x="128" y="13" class="mono pill" fill="#ffffff">Worker 63.1% (Gen + Mut)</text>
+      <rect x="347" y="0" width="138" height="19" rx="3" fill="#d97706"/>
+      <text x="357" y="13" class="mono pill" fill="#ffffff">Opt→0 28.7%</text>
+    </g>
+
+    <!-- Stacked Bar 2: Wall-Clock Time -->
+    <text x="14" y="74" class="sans chart-lbl" font-weight="700">Wall Time (62.6 min)</text>
+    <g transform="translate(152, 61)">
+      <rect x="0" y="0" width="25" height="19" rx="3" fill="#4338ca"/>
+      <rect x="26" y="0" width="459" height="19" rx="3" fill="#15803d"/>
+      <text x="115" y="13" class="mono pill" fill="#ffffff">0-Token Deterministic Engine (~95% compute: 46× Qlib + 9 Gates)</text>
+    </g>
+
+    <!-- Verified Empirical Outcome Box -->
+    <rect x="14" y="92" width="624" height="72" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="24" y="110" class="sans box-title" fill="#0f172a">Frozen Winner <tspan class="mono" fill="#4338ca">00020</tspan> (Run <tspan class="mono">a29c0e23bbdb49ca</tspan> · 9/9 Hard Gates Passed)</text>
+    <text x="24" y="129" class="mono" font-size="9.8" fill="#334155">GROUP_ZSCORE(TS_MEAN(TS_CORR($near_basis_rate,$term_structure,20),10)) + GROUP_ZSCORE(TS_MEAN($spot_basis_chg20,5))</text>
+    <text x="24" y="142" class="mono" font-size="9.8" fill="#334155">  − GROUP_ZSCORE(TS_MEAN($inventory_yoy,5)) − GROUP_ZSCORE(TS_STD($return,20))</text>
+    <text x="24" y="158" class="sans" font-size="10.5" font-weight="700" fill="#15803d">5d RankIC = +0.0206 · t_NW = 2.974 · t_adj = +0.013 (N=80) · Net Sharpe = +0.722 · 4/4 Pos. Years · 4/5 Sectors · Lib |ρ| = 0.078 · Roll = 2.15%</text>
+  </g>
+
+  <!-- ==================== FORMAL ACADEMIC FIGURE CAPTION ==================== -->
+  <g transform="translate(28, 744)">
+    <line x1="0" y1="0" x2="1344" y2="0" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="0" y="19" class="serif caption"><tspan font-weight="700">Figure 1:</tspan> Overview of the FuturesQuant hierarchical dual-model alpha discovery pipeline and empirical token attribution (<tspan class="mono" font-size="10.5">run_id = a29c0e23bbdb49ca</tspan>, 79 Chinese commodity</text>
+    <text x="0" y="36" class="serif caption">futures, 46 candidates over 798 validation days). Frontier supervisor reasoning is strictly budgeted to three strategic checkpoints (14,088 tokens, 8.2% of total spend); high-throughput template</text>
+    <text x="0" y="53" class="serif caption">synthesis and mutation are delegated to a low-cost worker model (91.8%, including 28.7% in legacy branch summarization reducible to 0-token rules); 95% of wall-clock compute executes at 0 tokens.</text>
+  </g>
+</svg>
