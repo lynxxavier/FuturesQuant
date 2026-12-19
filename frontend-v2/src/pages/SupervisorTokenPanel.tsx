@@ -43,7 +43,9 @@ export function SupervisorTokenPanel({ stats, profile, onRefresh, onInspectRun }
           <Calculator size={15} className="text-foreground" />
           <h3 className="text-sm font-semibold text-foreground">强模型 Tokens 计算</h3>
           <span className="text-[11px] text-muted-foreground">
-            {isLocalAgent ? '当前：Antigravity 本机交接（不额外计 API 费）' : `当前：${profile?.supervisor?.model || '独立强模型'}`}
+            {isLocalAgent
+              ? `当前：${profile?.supervisor?.model || 'Antigravity'} · 本机交接（不额外计 API 费）`
+              : `当前：${profile?.supervisor?.model || '独立强模型'}`}
           </span>
         </div>
         <button type="button" onClick={onRefresh}

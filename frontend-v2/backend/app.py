@@ -273,6 +273,27 @@ async def set_supervisor(request: Request):
         raise HTTPException(422, str(exc)) from None
 
 
+@app.put("/api/v1/futures/supervisor/agent-model", response_model=ApiResponse)
+async def set_supervisor_agent_model(request: Request):
+    from quantaalpha.llm.supervisor import save_agent_model
+
+    if (not request.client or request.client.host not in ("127.0.0.1", "::1")
+            or request.headers.get("origin") not in ("http://127.0.0.1:3000", "http://localhost:3000")
+            or request.headers.get("content-type", "").split(";")[0] != "application/json"):
+        raise HTTPException(403, "请从本机 FuturesQuant 研究台配置强模型")
+    try:
+        body = await request.json()
+        model = str(body.get("model") or "").strip()
+        if not model:
+            raise ValueError("请选择或输入强模型名称")
+    except (AttributeError, ValueError) as exc:
+        raise HTTPException(422, str(exc) or "请检查强模型名称") from None
+    try:
+        return ApiResponse(success=True, data=save_agent_model(model))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
 @app.get("/api/v1/futures/worker/models", response_model=ApiResponse)
 def get_worker_models(configPath: str = "configs/futures.formal.yaml"):
     from quantaalpha.llm.workbuddy import get_proxy_key_state, list_available_models, normalize_model_id

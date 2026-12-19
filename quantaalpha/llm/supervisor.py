@@ -101,6 +101,31 @@ def public_settings():
             "model": endpoint.model, "protocol": endpoint.protocol}
 
 
+def save_agent_model(model: str):
+    """Update the displayed & logged Antigravity strong model label in .env when running in agent mode."""
+    values = _environment()
+    if values[3].lower() != AGENT:
+        raise ValueError("仅本机 Antigravity 文件交接模式支持更新标注模型名")
+    clean = str(model or "").strip()
+    if not clean or len(clean) > 120 or "\n" in clean or "\r" in clean:
+        raise ValueError("请填写有效的强模型名称")
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.is_file() else []
+    updated = False
+    out: list[str] = []
+    for line in lines:
+        if line.strip().startswith("FQ_SUPERVISOR_MODEL="):
+            out.append(f"FQ_SUPERVISOR_MODEL={clean}")
+            updated = True
+        else:
+            out.append(line)
+    if not updated:
+        out.append(f"FQ_SUPERVISOR_MODEL={clean}")
+    env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    os.environ["FQ_SUPERVISOR_MODEL"] = clean
+    return public_settings()
+
+
 def save_local(base, model, key, protocol):
     values = _environment()
     if os.name != "nt" or any(values[:3]) or values[3].lower() == AGENT:

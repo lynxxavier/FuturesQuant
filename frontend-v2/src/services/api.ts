@@ -403,6 +403,12 @@ export function saveSupervisor(baseUrl: string, model: string, key: string, prot
   });
 }
 
+export function saveSupervisorAgentModel(model: string) {
+  return request<SupervisorSettings>('/api/v1/futures/supervisor/agent-model', {
+    method: 'PUT', body: JSON.stringify({ model }),
+  });
+}
+
 export interface WorkBuddyModelItem {
   id: string;
   raw_id: string;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, CheckCircle2, ChevronDown, RefreshCw, Search, SlidersHorizontal, Star, Zap } from 'lucide-react';
-import { fetchWorkerModels, saveSupervisor, saveWorkerModel } from '@/services/api';
+import { fetchWorkerModels, saveSupervisor, saveSupervisorAgentModel, saveWorkerModel } from '@/services/api';
 import type {
   AgentBudget,
   FuturesProfile,
@@ -20,27 +20,108 @@ export function budgetOf(agent: FuturesProfile['config']['agent']): AgentBudget 
   return { max_calls, worker_max_tokens, supervisor_max_calls, supervisor_max_tokens };
 }
 
+const ANTIGRAVITY_MODEL_PRESETS = [
+  'Gemini Neon High',
+  'Gemini Carbon Medium',
+  'Gemini Helium Medium',
+  'Gemini Hydrogen Medium',
+  'Orchestrator (Gemini Neon High)',
+  'Claude Opus 5.5',
+  'Claude Sonnet 5.5',
+];
+
 function EndpointForm({ saved, onSave }: { saved?: SupervisorSettings; onSave: (value: SupervisorSettings) => void }) {
+  const isAgent = saved?.protocol === 'agent';
   const [editing, setEditing] = useState(!saved?.ready && !saved?.environment);
+  const [editingAgentModel, setEditingAgentModel] = useState(false);
+  const [agentDraft, setAgentDraft] = useState(saved?.model || '');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [updated, setUpdated] = useState(false);
+
+  useEffect(() => {
+    setAgentDraft(saved?.model || '');
+  }, [saved?.model]);
+
+  async function submitAgentModel(nextModel: string) {
+    const clean = nextModel.trim();
+    if (!clean) return;
+    setPending(true); setError(''); setUpdated(false);
+    try {
+      const result = await saveSupervisorAgentModel(clean);
+      if (result.data) {
+        onSave(result.data);
+        setEditingAgentModel(false);
+        setUpdated(true);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '更新强模型标注失败');
+    } finally {
+      setPending(false);
+    }
+  }
+
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="min-w-0">
-        <span className="mr-3 font-medium">强模型</span>
-        {saved?.ready ? <span className="inline-flex items-center gap-1 break-all text-primary">
-          <CheckCircle2 size={14} />{saved.model} · {saved.environment ? '环境变量' : '已配置'}</span>
-          : <span className="text-amber-700 dark:text-amber-300">{saved?.message || '等待本机配置'}</span>}
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
+        <span className="font-medium text-foreground">强模型</span>
+        {saved?.ready ? <>
+          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+            <CheckCircle2 size={12} />{saved.model || 'Antigravity'}
+          </span>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+            {isAgent ? 'Antigravity 本机交接' : (saved.environment ? '环境变量' : '独立接口')}
+          </span>
+        </> : <span className="text-amber-700 dark:text-amber-300">{saved?.message || '等待本机配置'}</span>}
       </div>
+      {saved?.ready && isAgent && <button type="button" className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+        onClick={() => { setEditingAgentModel(!editingAgentModel); setUpdated(false); setError(''); }}>
+        <SlidersHorizontal size={13} />{editingAgentModel ? '收起' : '标注当前模型'}</button>}
       {saved?.ready && !saved.environment && <button type="button" className="inline-flex items-center gap-1 text-primary"
         onClick={() => { setEditing(!editing); setUpdated(false); }}>
         <SlidersHorizontal size={14} />{editing ? '取消修改' : '更换模型'}</button>}
     </div>
-    {saved?.ready && <p className={muted + ' break-all'}>{saved.protocol === 'agent'
-      ? '本机 Antigravity Agent · 文件交接（data/agent_inbox），任务会等待其回复'
+    {saved?.ready && <p className={muted + ' break-all'}>{isAgent
+      ? `当前强模型：${saved.model || 'Antigravity'}（由 Antigravity 对话模型菜单实际执行，文件交接至 data/agent_inbox）`
       : `${saved.baseUrl} · ${saved.protocol === 'responses' ? 'Responses' : 'Chat Completions'}`}</p>}
-    {updated && <p role="status" className={muted}>设置已保存，尚未向强模型发起请求。</p>}
+    {editingAgentModel && isAgent && (
+      <div className="space-y-2 rounded-xl border border-border/75 bg-muted/35 p-3">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="text-muted-foreground">快捷标注：</span>
+          {ANTIGRAVITY_MODEL_PRESETS.map(preset => (
+            <button
+              key={preset}
+              type="button"
+              disabled={pending}
+              onClick={() => { setAgentDraft(preset); void submitAgentModel(preset); }}
+              className={'rounded-full border px-2.5 py-0.5 font-medium transition-all ' + (
+                saved?.model === preset
+                  ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                  : 'border-border/80 bg-background text-muted-foreground hover:border-indigo-400/50 hover:text-foreground'
+              )}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+        <form className="flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void submitAgentModel(agentDraft); }}>
+          <input
+            className="h-8 min-w-[14rem] flex-1 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:border-foreground/40 focus:outline-none"
+            value={agentDraft}
+            onChange={e => setAgentDraft(e.target.value)}
+            placeholder="输入你在 Antigravity 菜单选中的模型名"
+          />
+          <button type="submit" disabled={pending || !agentDraft.trim()} className="fq-btn-primary h-8 rounded-lg px-3 text-xs font-medium disabled:opacity-45">
+            {pending ? '保存中…' : '更新显示并写入日志'}
+          </button>
+        </form>
+        <p className="text-[11px] text-muted-foreground">用于同步研究台展示与挖掘运行日志记录；实际推理模型由你在 Antigravity 底部菜单选中的模型决定。</p>
+        {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      </div>
+    )}
+    {updated && <p role="status" className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+      {isAgent ? `已更新强模型标注为 ${saved?.model}，后续挖掘日志将同步记录。` : '设置已保存，尚未向强模型发起请求。'}
+    </p>}
     {editing && !saved?.environment && <form className="space-y-3" autoComplete="off" onSubmit={async e => {
       e.preventDefault();
       const form = e.currentTarget;

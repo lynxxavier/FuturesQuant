@@ -584,7 +584,9 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-                  {profile?.supervisor?.ready ? `强模型就绪 · ${profile.supervisor.protocol === 'agent' ? 'Antigravity' : profile.supervisor.model}` : '强模型待配置'}
+                  {profile?.supervisor?.ready
+                    ? `强模型就绪 · ${profile.supervisor.model || 'Antigravity'}`
+                    : '强模型待配置'}
                 </span>
                 {config && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 font-mono ring-1 ring-white/15">
@@ -646,8 +648,8 @@ export function FuturesPage({ section, onRunningChange }: PageProps) {
         />
         <StatCard
           label="强模型"
-          value={profile?.supervisor?.ready ? (profile.supervisor.protocol === 'agent' ? 'Antigravity' : profile.supervisor.model || '已就绪') : '未配置'}
-          hint={profile?.supervisor?.ready ? (profile.supervisor.protocol === 'agent' ? '本机文件交接就绪' : '独立接口就绪') : '前往「因子挖掘」配置'}
+          value={profile?.supervisor?.ready ? (profile.supervisor.model || 'Antigravity') : '未配置'}
+          hint={profile?.supervisor?.ready ? (profile.supervisor.protocol === 'agent' ? 'Antigravity 本机交接就绪' : '独立接口就绪') : '前往「因子挖掘」配置'}
           icon={Cpu}
           tone={profile?.supervisor?.ready ? 'warning' : 'neutral'}
           hintTone={profile?.supervisor?.ready ? 'success' : 'warning'}
